@@ -117,7 +117,7 @@ export class UserClient {
     }
 
     /**
-     * POST Create a Vital user given a client_user_id and returns the user_id.
+     * POST Create a Junction user given a client_user_id and returns the user_id.
      *
      * @param {Junction.UserCreateBody} request
      * @param {UserClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -356,6 +356,7 @@ export class UserClient {
      * @param {Junction.GetLatestUserInfoUserRequest} request
      * @param {UserClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.NotFoundError}
      * @throws {@link Junction.UnprocessableEntityError}
      *
      * @example
@@ -411,6 +412,8 @@ export class UserClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 404:
+                    throw new Junction.NotFoundError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {

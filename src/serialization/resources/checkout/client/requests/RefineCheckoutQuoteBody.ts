@@ -3,16 +3,22 @@
 import type * as Junction from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
+import { WalkInCollectionNetworkSlug } from "../../../../types/WalkInCollectionNetworkSlug.js";
 
 export const RefineCheckoutQuoteBody: core.serialization.Schema<
     serializers.RefineCheckoutQuoteBody.Raw,
     Omit<Junction.RefineCheckoutQuoteBody, "quoteId">
 > = core.serialization.object({
     priority: core.serialization.boolean().optionalNullable(),
+    walkInCollectionNetworks: core.serialization.property(
+        "walk_in_collection_networks",
+        core.serialization.list(WalkInCollectionNetworkSlug).optionalNullable(),
+    ),
 });
 
 export declare namespace RefineCheckoutQuoteBody {
     export interface Raw {
         priority?: (boolean | null | undefined) | null;
+        walk_in_collection_networks?: (WalkInCollectionNetworkSlug.Raw[] | null | undefined) | null;
     }
 }

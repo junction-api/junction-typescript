@@ -4,16 +4,29 @@ import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { ClientFacingLabAccount } from "./ClientFacingLabAccount.js";
+import { LabAccountSelectionState } from "./LabAccountSelectionState.js";
 
 export const GetTeamLabAccountsResponse: core.serialization.ObjectSchema<
     serializers.GetTeamLabAccountsResponse.Raw,
     Junction.GetTeamLabAccountsResponse
 > = core.serialization.object({
     data: core.serialization.list(ClientFacingLabAccount).optional(),
+    customerAccounts: core.serialization.property(
+        "customer_accounts",
+        core.serialization.list(ClientFacingLabAccount).optional(),
+    ),
+    selectionState: core.serialization.property("selection_state", LabAccountSelectionState),
+    selectedAccountId: core.serialization.property(
+        "selected_account_id",
+        core.serialization.string().optionalNullable(),
+    ),
 });
 
 export declare namespace GetTeamLabAccountsResponse {
     export interface Raw {
         data?: ClientFacingLabAccount.Raw[] | null;
+        customer_accounts?: ClientFacingLabAccount.Raw[] | null;
+        selection_state: LabAccountSelectionState.Raw;
+        selected_account_id?: (string | null | undefined) | null;
     }
 }

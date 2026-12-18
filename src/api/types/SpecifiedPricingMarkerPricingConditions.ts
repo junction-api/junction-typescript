@@ -6,4 +6,6 @@ export interface SpecifiedPricingMarkerPricingConditions {
     /** Amount chargeable in the smallest denomination of the currency, e.g. cents for USD. */
     baseAmountMinor: number;
     modifiers?: Junction.PricingModifierMarkerPricingConditions[] | null;
+    volumeAssumption?: Junction.VolumeAssumption | null;
+    volumePricing?: Junction.VolumePricingTier[] | null;
 }

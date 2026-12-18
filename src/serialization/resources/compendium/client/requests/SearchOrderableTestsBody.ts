@@ -12,6 +12,7 @@ export const SearchOrderableTestsBody: core.serialization.Schema<
     providerIds: core.serialization.property("provider_ids", core.serialization.list(core.serialization.string())),
     targetLab: core.serialization.property("target_lab", CompendiumSearchLabs),
     perProviderLimit: core.serialization.property("per_provider_limit", core.serialization.number().optional()),
+    labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
 });
 
 export declare namespace SearchOrderableTestsBody {
@@ -19,5 +20,6 @@ export declare namespace SearchOrderableTestsBody {
         provider_ids: string[];
         target_lab: CompendiumSearchLabs.Raw;
         per_provider_limit?: number | null;
+        lab_account_id?: (string | null | undefined) | null;
     }
 }

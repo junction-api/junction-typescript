@@ -8,7 +8,7 @@ import type * as Junction from "../index.js";
  * To be used as part of a ClientFacingOrder.
  */
 export interface ClientFacingTestkitOrder {
-    /** The Vital TestKit Order ID */
+    /** The Junction TestKit Order ID */
     id: string;
     /** Shipment object */
     shipment?: Junction.ClientFacingShipment | null;

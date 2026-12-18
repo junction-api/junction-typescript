@@ -20,6 +20,8 @@ export * as providers from "./providers/index.js";
 export * as team from "./team/index.js";
 export * from "./testkit/client/requests/index.js";
 export * as testkit from "./testkit/index.js";
+export * from "./testkitFulfillment/client/requests/index.js";
+export * as testkitFulfillment from "./testkitFulfillment/index.js";
 export * from "./user/client/requests/index.js";
 export * as user from "./user/index.js";
 export * from "./user/types/index.js";

@@ -12,7 +12,12 @@ import type * as Junction from "../../../../index.js";
  *         status: "pending_customer_review",
  *         createdAtStart: "created_at_start",
  *         createdAtEnd: "created_at_end",
- *         searchInput: "search_input"
+ *         searchInput: "search_input",
+ *         criticalOnly: true,
+ *         physicianNpi: "physician_npi",
+ *         physicianNpis: ["physician_npis"],
+ *         excludePhysicianNpis: ["exclude_physician_npis"],
+ *         labAccountId: "lab_account_id"
  *     }
  */
 export interface ListUnmatchedResultsLabTestsRequest {
@@ -23,12 +28,22 @@ export interface ListUnmatchedResultsLabTestsRequest {
     decisionCode?: Junction.MatchDecisionCode | null;
     /** Filter by lab slug (e.g. `labcorp`, `quest`). */
     labSlug?: string | null;
-    /** Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review. */
+    /** Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review. */
     status?: Junction.MatchReviewStatusFilter | null;
     /** Filter by result receipt date on or after this date (UTC, inclusive, YYYY-MM-DD). */
     createdAtStart?: string | null;
     /** Filter by result receipt date on or before this date (UTC, inclusive, YYYY-MM-DD). */
     createdAtEnd?: string | null;
-    /** Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`). */
+    /** Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID. */
     searchInput?: string | null;
+    /** Return only critical unmatched results. */
+    criticalOnly?: boolean | null;
+    /** Filter by the NPI of the ordering physician reported by the lab on the result. */
+    physicianNpi?: string | null;
+    /** Filter by several lab-reported ordering physician NPIs; a result matches any of them. Repeat the parameter for each NPI. */
+    physicianNpis?: (string | null) | (string | null)[];
+    /** Exclude results whose lab-reported ordering physician NPI is listed. Repeat the parameter for each NPI. Results without a reported physician are kept. */
+    excludePhysicianNpis?: (string | null) | (string | null)[];
+    /** Filter by the lab account reported on the result. */
+    labAccountId?: string | null;
 }

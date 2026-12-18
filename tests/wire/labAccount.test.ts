@@ -21,10 +21,29 @@ describe("LabAccountClient", () => {
                     account_name: "account_name",
                     default_clinical_notes: "default_clinical_notes",
                     business_units: ["business_units"],
+                    owner: "platform",
                     allowed_billing: { key: ["AL"] },
                     team_id_allowlist: ["team_id_allowlist"],
                 },
             ],
+            customer_accounts: [
+                {
+                    id: "id",
+                    lab: "ayumetrix",
+                    org_id: "org_id",
+                    status: "active",
+                    delegated_flow: "order_delegated",
+                    provider_account_id: "provider_account_id",
+                    account_name: "account_name",
+                    default_clinical_notes: "default_clinical_notes",
+                    business_units: ["business_units"],
+                    owner: "platform",
+                    allowed_billing: { key: ["AL"] },
+                    team_id_allowlist: ["team_id_allowlist"],
+                },
+            ],
+            selection_state: "fallback",
+            selected_account_id: "selected_account_id",
         };
 
         server
@@ -38,6 +57,7 @@ describe("LabAccountClient", () => {
         const response = await client.labAccount.getTeamLabAccounts({
             labAccountId: "lab_account_id",
             status: "active",
+            labSlug: "ayumetrix",
         });
         expect(response).toEqual({
             data: [
@@ -51,12 +71,33 @@ describe("LabAccountClient", () => {
                     accountName: "account_name",
                     defaultClinicalNotes: "default_clinical_notes",
                     businessUnits: ["business_units"],
+                    owner: "platform",
                     allowedBilling: {
                         key: ["AL"],
                     },
                     teamIdAllowlist: ["team_id_allowlist"],
                 },
             ],
+            customerAccounts: [
+                {
+                    id: "id",
+                    lab: "ayumetrix",
+                    orgId: "org_id",
+                    status: "active",
+                    delegatedFlow: "order_delegated",
+                    providerAccountId: "provider_account_id",
+                    accountName: "account_name",
+                    defaultClinicalNotes: "default_clinical_notes",
+                    businessUnits: ["business_units"],
+                    owner: "platform",
+                    allowedBilling: {
+                        key: ["AL"],
+                    },
+                    teamIdAllowlist: ["team_id_allowlist"],
+                },
+            ],
+            selectionState: "fallback",
+            selectedAccountId: "selected_account_id",
         });
     });
 

@@ -9,6 +9,7 @@ export interface ClientFacingAppointment {
     orderTransactionId?: string | null;
     address: Junction.UsAddress;
     location: Junction.LngLat;
+    locationName?: string | null;
     /** Time is in UTC */
     startAt?: Date | null;
     /** Time is in UTC */

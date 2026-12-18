@@ -5,4 +5,5 @@ import type * as Junction from "../index.js";
 export interface AppointmentAvailabilitySlots {
     slots: Junction.DaySlots[];
     timezone?: string | null;
+    location?: Junction.LngLat | null;
 }

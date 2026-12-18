@@ -17,4 +17,7 @@ export interface CreateCheckoutQuoteBody {
     modality: Junction.LabTestCollectionMethod;
     priority: boolean;
     usState: string;
+    checkoutAddendumId?: string | null;
+    /** The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state. */
+    walkInCollectionNetworks?: Junction.WalkInCollectionNetworkSlug[];
 }

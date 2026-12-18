@@ -11,4 +11,5 @@ export interface AcceptUnmatchedResultBody {
     userId?: string | null;
     orderId?: string | null;
     note?: string | null;
+    useResultDemographics?: boolean;
 }

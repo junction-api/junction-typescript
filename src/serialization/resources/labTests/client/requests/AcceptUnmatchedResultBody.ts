@@ -11,6 +11,10 @@ export const AcceptUnmatchedResultBody: core.serialization.Schema<
     userId: core.serialization.property("user_id", core.serialization.string().optionalNullable()),
     orderId: core.serialization.property("order_id", core.serialization.string().optionalNullable()),
     note: core.serialization.string().optionalNullable(),
+    useResultDemographics: core.serialization.property(
+        "use_result_demographics",
+        core.serialization.boolean().optional(),
+    ),
 });
 
 export declare namespace AcceptUnmatchedResultBody {
@@ -18,5 +22,6 @@ export declare namespace AcceptUnmatchedResultBody {
         user_id?: (string | null | undefined) | null;
         order_id?: (string | null | undefined) | null;
         note?: (string | null | undefined) | null;
+        use_result_demographics?: boolean | null;
     }
 }

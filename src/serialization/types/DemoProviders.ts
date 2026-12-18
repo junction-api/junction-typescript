@@ -5,8 +5,8 @@ import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 
 export const DemoProviders: core.serialization.Schema<serializers.DemoProviders.Raw, Junction.DemoProviders> =
-    core.serialization.enum_(["apple_health_kit", "fitbit", "freestyle_libre", "oura"]);
+    core.serialization.enum_(["apple_health_kit", "whoop_v2", "freestyle_libre", "oura"]);
 
 export declare namespace DemoProviders {
-    export type Raw = "apple_health_kit" | "fitbit" | "freestyle_libre" | "oura";
+    export type Raw = "apple_health_kit" | "whoop_v2" | "freestyle_libre" | "oura";
 }

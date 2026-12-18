@@ -7,8 +7,8 @@ import type * as serializers from "../index.js";
 export const CheckoutSessionStatus: core.serialization.Schema<
     serializers.CheckoutSessionStatus.Raw,
     Junction.CheckoutSessionStatus
-> = core.serialization.enum_(["unpaid", "paid", "expired", "cancelled"]);
+> = core.serialization.enum_(["unpaid", "authorized", "expired", "cancelled"]);
 
 export declare namespace CheckoutSessionStatus {
-    export type Raw = "unpaid" | "paid" | "expired" | "cancelled";
+    export type Raw = "unpaid" | "authorized" | "expired" | "cancelled";
 }

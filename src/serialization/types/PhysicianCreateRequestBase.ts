@@ -10,20 +10,20 @@ export const PhysicianCreateRequestBase: core.serialization.ObjectSchema<
 > = core.serialization.object({
     firstName: core.serialization.property("first_name", core.serialization.string()),
     lastName: core.serialization.property("last_name", core.serialization.string()),
-    email: core.serialization.string().optionalNullable(),
     npi: core.serialization.string(),
     licensedStates: core.serialization.property(
         "licensed_states",
         core.serialization.list(core.serialization.string()).optional(),
     ),
+    email: core.serialization.string().optionalNullable(),
 });
 
 export declare namespace PhysicianCreateRequestBase {
     export interface Raw {
         first_name: string;
         last_name: string;
-        email?: (string | null | undefined) | null;
         npi: string;
         licensed_states?: string[] | null;
+        email?: (string | null | undefined) | null;
     }
 }

@@ -7,6 +7,6 @@
  *     }
  */
 export interface GetByWorkoutIdWorkoutsRequest {
-    /** The Vital ID for the workout */
+    /** The Junction ID for the workout */
     workoutId: string;
 }

@@ -21,6 +21,7 @@ export const OAuthProviders: core.serialization.Schema<serializers.OAuthProvider
         "whoop_v2",
         "my_fitness_pal_v2",
         "ultrahuman",
+        "map_my_fitness",
         "runkeeper",
         "google_health",
     ]);
@@ -42,6 +43,7 @@ export declare namespace OAuthProviders {
         | "whoop_v2"
         | "my_fitness_pal_v2"
         | "ultrahuman"
+        | "map_my_fitness"
         | "runkeeper"
         | "google_health";
 }

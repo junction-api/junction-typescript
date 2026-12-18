@@ -3,7 +3,7 @@
 import type * as Junction from "../index.js";
 
 export interface ClientFacingUser {
-    /** User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api. */
+    /** User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API. */
     userId: string;
     /** Your team id. */
     teamId: string;
@@ -21,8 +21,10 @@ export interface ClientFacingUser {
     fallbackTimeZone?: Junction.FallbackTimeZone | null;
     /** Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age. */
     fallbackBirthDate?: Junction.FallbackBirthDate | null;
-    /** Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds). */
+    /** Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds). */
     ingestionStart?: string | null;
-    /** Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds). */
+    /** Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds). */
     ingestionEnd?: string | null;
+    /** Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive. */
+    preferredLanguage?: Junction.PreferredLanguage | null;
 }

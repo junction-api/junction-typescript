@@ -43,7 +43,7 @@ export class CheckoutClient {
      *         userId: "user_id",
      *         payment: {
      *             channel: "stripe",
-     *             method: "checkout_session"
+     *             flow: "hosted_checkout"
      *         },
      *         patientDetails: {
      *             firstName: "first_name",
@@ -153,7 +153,8 @@ export class CheckoutClient {
      *
      * @example
      *     await client.checkout.getCheckoutSession({
-     *         checkoutSessionId: "checkout_session_id"
+     *         checkoutSessionId: "checkout_session_id",
+     *         includePayment: true
      *     })
      */
     public getCheckoutSession(
@@ -167,7 +168,10 @@ export class CheckoutClient {
         request: Junction.GetCheckoutSessionCheckoutRequest,
         requestOptions?: CheckoutClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.CheckoutSession>> {
-        const { checkoutSessionId } = request;
+        const { checkoutSessionId, includePayment } = request;
+        const _queryParams: Record<string, unknown> = {
+            include_payment: includePayment,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -183,7 +187,11 @@ export class CheckoutClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -228,6 +236,100 @@ export class CheckoutClient {
             _response.rawResponse,
             "GET",
             "/checkout/v1/session/{checkout_session_id}",
+        );
+    }
+
+    /**
+     * Create a short-lived download URL for the checkout session's receipt PDF.
+     *
+     * The receipt is available once the card payment is captured. Until then the card is only authorized and this
+     * returns 404. It shows the tests ordered and the lab performing them, then the quote's lines, with those paid directly
+     * to the lab grouped under its name, with their subtotal when there is more than one. Then the subtotal, sales tax,
+     * the total and who to contact with questions. A receipt keeps the layout it was first created with, so older receipts
+     * can differ.
+     *
+     * @param {Junction.CreateCheckoutSessionReceiptUrlCheckoutRequest} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.createCheckoutSessionReceiptUrl({
+     *         checkoutSessionId: "checkout_session_id"
+     *     })
+     */
+    public createCheckoutSessionReceiptUrl(
+        request: Junction.CreateCheckoutSessionReceiptUrlCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createCheckoutSessionReceiptUrl(request, requestOptions));
+    }
+
+    private async __createCheckoutSessionReceiptUrl(
+        request: Junction.CreateCheckoutSessionReceiptUrlCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { checkoutSessionId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `checkout/v1/session/${core.url.encodePathParam(checkoutSessionId)}/create_receipt_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/checkout/v1/session/{checkout_session_id}/create_receipt_url",
         );
     }
 
@@ -319,6 +421,542 @@ export class CheckoutClient {
             _response.rawResponse,
             "POST",
             "/checkout/v1/session/{checkout_session_id}/confirm",
+        );
+    }
+
+    /**
+     * @param {Junction.ListAddendaCheckoutRequest} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.listAddenda({
+     *         nextCursor: "next_cursor",
+     *         limit: 1
+     *     })
+     */
+    public listAddenda(
+        request: Junction.ListAddendaCheckoutRequest = {},
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.ListCheckoutAddendaResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listAddenda(request, requestOptions));
+    }
+
+    private async __listAddenda(
+        request: Junction.ListAddendaCheckoutRequest = {},
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.ListCheckoutAddendaResponse>> {
+        const { nextCursor, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            next_cursor: nextCursor,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                "checkout/v1/addendum",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ListCheckoutAddendaResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/checkout/v1/addendum");
+    }
+
+    /**
+     * @param {Junction.CreateCheckoutAddendumBody} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.createAddendum({
+     *         description: "description",
+     *         lineItems: [{
+     *                 publicLineItemCode: "order",
+     *                 code: "code",
+     *                 description: "description",
+     *                 calculationType: "fixed",
+     *                 taxCategory: "lab"
+     *             }]
+     *     })
+     */
+    public createAddendum(
+        request: Junction.CreateCheckoutAddendumBody,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CheckoutAddendum> {
+        return core.HttpResponsePromise.fromPromise(this.__createAddendum(request, requestOptions));
+    }
+
+    private async __createAddendum(
+        request: Junction.CreateCheckoutAddendumBody,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CheckoutAddendum>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                "checkout/v1/addendum",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(
+                {
+                    ...serializers.CreateCheckoutAddendumBody.jsonOrThrow(request, { unrecognizedObjectKeys: "strip" }),
+                    currency: "USD",
+                },
+                requestOptions?.additionalBodyParameters,
+            ),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CheckoutAddendum.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/checkout/v1/addendum");
+    }
+
+    /**
+     * @param {Junction.GetAddendumCheckoutRequest} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.getAddendum({
+     *         addendumId: "addendum_id"
+     *     })
+     */
+    public getAddendum(
+        request: Junction.GetAddendumCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CheckoutAddendum> {
+        return core.HttpResponsePromise.fromPromise(this.__getAddendum(request, requestOptions));
+    }
+
+    private async __getAddendum(
+        request: Junction.GetAddendumCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CheckoutAddendum>> {
+        const { addendumId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `checkout/v1/addendum/${core.url.encodePathParam(addendumId)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CheckoutAddendum.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/checkout/v1/addendum/{addendum_id}",
+        );
+    }
+
+    /**
+     * @param {Junction.UpdateCheckoutAddendumBody} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.updateAddendum({
+     *         addendumId: "addendum_id"
+     *     })
+     */
+    public updateAddendum(
+        request: Junction.UpdateCheckoutAddendumBody,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CheckoutAddendum> {
+        return core.HttpResponsePromise.fromPromise(this.__updateAddendum(request, requestOptions));
+    }
+
+    private async __updateAddendum(
+        request: Junction.UpdateCheckoutAddendumBody,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CheckoutAddendum>> {
+        const { addendumId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `checkout/v1/addendum/${core.url.encodePathParam(addendumId)}`,
+            ),
+            method: "PATCH",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(
+                serializers.UpdateCheckoutAddendumBody.jsonOrThrow(_body, { unrecognizedObjectKeys: "strip" }),
+                requestOptions?.additionalBodyParameters,
+            ),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CheckoutAddendum.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PATCH",
+            "/checkout/v1/addendum/{addendum_id}",
+        );
+    }
+
+    /**
+     * @param {Junction.SubmitAddendumCheckoutRequest} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.submitAddendum({
+     *         addendumId: "addendum_id"
+     *     })
+     */
+    public submitAddendum(
+        request: Junction.SubmitAddendumCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CheckoutAddendum> {
+        return core.HttpResponsePromise.fromPromise(this.__submitAddendum(request, requestOptions));
+    }
+
+    private async __submitAddendum(
+        request: Junction.SubmitAddendumCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CheckoutAddendum>> {
+        const { addendumId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `checkout/v1/addendum/${core.url.encodePathParam(addendumId)}/submit`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CheckoutAddendum.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/checkout/v1/addendum/{addendum_id}/submit",
+        );
+    }
+
+    /**
+     * @param {Junction.ArchiveAddendumCheckoutRequest} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.archiveAddendum({
+     *         addendumId: "addendum_id"
+     *     })
+     */
+    public archiveAddendum(
+        request: Junction.ArchiveAddendumCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CheckoutAddendum> {
+        return core.HttpResponsePromise.fromPromise(this.__archiveAddendum(request, requestOptions));
+    }
+
+    private async __archiveAddendum(
+        request: Junction.ArchiveAddendumCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CheckoutAddendum>> {
+        const { addendumId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `checkout/v1/addendum/${core.url.encodePathParam(addendumId)}/archive`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CheckoutAddendum.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/checkout/v1/addendum/{addendum_id}/archive",
         );
     }
 

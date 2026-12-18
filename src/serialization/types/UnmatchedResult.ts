@@ -3,16 +3,19 @@
 import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { CriticalMatchReviewDetails } from "./CriticalMatchReviewDetails.js";
 import { Interpretation } from "./Interpretation.js";
 import { MatchDecisionCode } from "./MatchDecisionCode.js";
 import { MatchReviewCandidateGroup } from "./MatchReviewCandidateGroup.js";
 import { MatchReviewLab } from "./MatchReviewLab.js";
 import { MatchReviewMarker } from "./MatchReviewMarker.js";
 import { MatchReviewPatient } from "./MatchReviewPatient.js";
+import { MatchReviewPhysician } from "./MatchReviewPhysician.js";
 import { MatchReviewResolutionAction } from "./MatchReviewResolutionAction.js";
 import { MatchReviewStatus } from "./MatchReviewStatus.js";
 import { MatchSubReasonCode } from "./MatchSubReasonCode.js";
 import { ResultStatus } from "./ResultStatus.js";
+import { UnmatchedResultLatestActivityActorType } from "./UnmatchedResultLatestActivityActorType.js";
 
 export const UnmatchedResult: core.serialization.ObjectSchema<
     serializers.UnmatchedResult.Raw,
@@ -27,12 +30,14 @@ export const UnmatchedResult: core.serialization.ObjectSchema<
     ),
     reason: core.serialization.string(),
     patient: MatchReviewPatient.optionalNullable(),
+    physician: MatchReviewPhysician.optionalNullable(),
     lab: MatchReviewLab,
+    labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
     markers: core.serialization.list(MatchReviewMarker).optional(),
+    critical: CriticalMatchReviewDetails.optionalNullable(),
     interpretation: Interpretation.optionalNullable(),
     resultStatus: core.serialization.property("result_status", ResultStatus.optionalNullable()),
     note: core.serialization.string().optionalNullable(),
-    isStale: core.serialization.property("is_stale", core.serialization.boolean().optional()),
     resolutionAction: core.serialization.property("resolution_action", MatchReviewResolutionAction.optionalNullable()),
     resolvedUserId: core.serialization.property("resolved_user_id", core.serialization.string().optionalNullable()),
     resolvedOrderId: core.serialization.property("resolved_order_id", core.serialization.string().optionalNullable()),
@@ -47,6 +52,23 @@ export const UnmatchedResult: core.serialization.ObjectSchema<
     createdAt: core.serialization.property("created_at", core.serialization.date()),
     updatedAt: core.serialization.property("updated_at", core.serialization.date()),
     reviewedAt: core.serialization.property("reviewed_at", core.serialization.date().optionalNullable()),
+    latestActivityActorId: core.serialization.property(
+        "latest_activity_actor_id",
+        core.serialization.string().optionalNullable(),
+    ),
+    latestActivityActorType: core.serialization.property(
+        "latest_activity_actor_type",
+        UnmatchedResultLatestActivityActorType.optionalNullable(),
+    ),
+    latestActivityAt: core.serialization.property("latest_activity_at", core.serialization.date().optionalNullable()),
+    accessionNumbers: core.serialization.property(
+        "accession_numbers",
+        core.serialization.list(core.serialization.string()).optional(),
+    ),
+    rawResultCollectionDates: core.serialization.property(
+        "raw_result_collection_dates",
+        core.serialization.list(core.serialization.date()).optional(),
+    ),
 });
 
 export declare namespace UnmatchedResult {
@@ -57,12 +79,14 @@ export declare namespace UnmatchedResult {
         sub_reason_codes?: MatchSubReasonCode.Raw[] | null;
         reason: string;
         patient?: (MatchReviewPatient.Raw | null | undefined) | null;
+        physician?: (MatchReviewPhysician.Raw | null | undefined) | null;
         lab: MatchReviewLab.Raw;
+        lab_account_id?: (string | null | undefined) | null;
         markers?: MatchReviewMarker.Raw[] | null;
+        critical?: (CriticalMatchReviewDetails.Raw | null | undefined) | null;
         interpretation?: (Interpretation.Raw | null | undefined) | null;
         result_status?: (ResultStatus.Raw | null | undefined) | null;
         note?: (string | null | undefined) | null;
-        is_stale?: boolean | null;
         resolution_action?: (MatchReviewResolutionAction.Raw | null | undefined) | null;
         resolved_user_id?: (string | null | undefined) | null;
         resolved_order_id?: (string | null | undefined) | null;
@@ -71,5 +95,10 @@ export declare namespace UnmatchedResult {
         created_at: string;
         updated_at: string;
         reviewed_at?: (string | null | undefined) | null;
+        latest_activity_actor_id?: (string | null | undefined) | null;
+        latest_activity_actor_type?: (UnmatchedResultLatestActivityActorType.Raw | null | undefined) | null;
+        latest_activity_at?: (string | null | undefined) | null;
+        accession_numbers?: string[] | null;
+        raw_result_collection_dates?: string[] | null;
     }
 }

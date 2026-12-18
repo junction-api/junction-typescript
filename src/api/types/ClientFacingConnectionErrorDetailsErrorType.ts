@@ -9,6 +9,7 @@ export const ClientFacingConnectionErrorDetailsErrorType = {
     RequiredScopesNotGranted: "required_scopes_not_granted",
     ProviderCredentialError: "provider_credential_error",
     ProviderPasswordExpired: "provider_password_expired",
+    ProviderSubscriptionRequired: "provider_subscription_required",
     Unknown: "unknown",
 } as const;
 export type ClientFacingConnectionErrorDetailsErrorType =

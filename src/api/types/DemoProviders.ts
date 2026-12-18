@@ -3,7 +3,7 @@
 /** ℹ️ This enum is non-exhaustive. */
 export const DemoProviders = {
     AppleHealthKit: "apple_health_kit",
-    Fitbit: "fitbit",
+    WhoopV2: "whoop_v2",
     FreestyleLibre: "freestyle_libre",
     Oura: "oura",
 } as const;

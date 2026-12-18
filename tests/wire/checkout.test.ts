@@ -11,7 +11,7 @@ describe("CheckoutClient", () => {
         const rawRequestBody = {
             quote_id: "quote_id",
             user_id: "user_id",
-            payment: { channel: "stripe", method: "checkout_session" },
+            payment: { channel: "stripe", flow: "hosted_checkout" },
             patient_details: {
                 first_name: "first_name",
                 last_name: "last_name",
@@ -26,13 +26,12 @@ describe("CheckoutClient", () => {
             checkout_session_id: "checkout_session_id",
             status: "unpaid",
             pay_before: "2021-01-01T00:00:00Z",
-            payment_resource_id: "payment_resource_id",
             order_id: "order_id",
             order_transaction_id: "order_transaction_id",
             appointment_hold_status: "pending",
             appointment_id: "appointment_id",
-            payment_resource_url: "payment_resource_url",
-            payment_resource_client_secret: "payment_resource_client_secret",
+            spt_redemption: { status: "unsubmitted", eligible: true },
+            payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
         };
 
         server
@@ -49,7 +48,7 @@ describe("CheckoutClient", () => {
             userId: "user_id",
             payment: {
                 channel: "stripe",
-                method: "checkout_session",
+                flow: "hosted_checkout",
             },
             patientDetails: {
                 firstName: "first_name",
@@ -71,13 +70,18 @@ describe("CheckoutClient", () => {
             checkoutSessionId: "checkout_session_id",
             status: "unpaid",
             payBefore: new Date("2021-01-01T00:00:00.000Z"),
-            paymentResourceId: "payment_resource_id",
             orderId: "order_id",
             orderTransactionId: "order_transaction_id",
             appointmentHoldStatus: "pending",
             appointmentId: "appointment_id",
-            paymentResourceUrl: "payment_resource_url",
-            paymentResourceClientSecret: "payment_resource_client_secret",
+            sptRedemption: {
+                status: "unsubmitted",
+                eligible: true,
+            },
+            payment: {
+                flow: "hosted_checkout",
+                checkoutUrl: "checkout_url",
+            },
         });
     });
 
@@ -87,7 +91,7 @@ describe("CheckoutClient", () => {
         const rawRequestBody = {
             quote_id: "quote_id",
             user_id: "user_id",
-            payment: { channel: "stripe", method: "checkout_session" },
+            payment: { channel: "stripe", flow: "hosted_checkout" },
             patient_details: {
                 first_name: "x",
                 last_name: "x",
@@ -115,7 +119,7 @@ describe("CheckoutClient", () => {
                 userId: "user_id",
                 payment: {
                     channel: "stripe",
-                    method: "checkout_session",
+                    flow: "hosted_checkout",
                 },
                 patientDetails: {
                     firstName: "x",
@@ -144,13 +148,12 @@ describe("CheckoutClient", () => {
             checkout_session_id: "checkout_session_id",
             status: "unpaid",
             pay_before: "2021-01-01T00:00:00Z",
-            payment_resource_id: "payment_resource_id",
             order_id: "order_id",
             order_transaction_id: "order_transaction_id",
             appointment_hold_status: "pending",
             appointment_id: "appointment_id",
-            payment_resource_url: "payment_resource_url",
-            payment_resource_client_secret: "payment_resource_client_secret",
+            spt_redemption: { status: "unsubmitted", eligible: true },
+            payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
         };
 
         server
@@ -163,18 +166,24 @@ describe("CheckoutClient", () => {
 
         const response = await client.checkout.getCheckoutSession({
             checkoutSessionId: "checkout_session_id",
+            includePayment: true,
         });
         expect(response).toEqual({
             checkoutSessionId: "checkout_session_id",
             status: "unpaid",
             payBefore: new Date("2021-01-01T00:00:00.000Z"),
-            paymentResourceId: "payment_resource_id",
             orderId: "order_id",
             orderTransactionId: "order_transaction_id",
             appointmentHoldStatus: "pending",
             appointmentId: "appointment_id",
-            paymentResourceUrl: "payment_resource_url",
-            paymentResourceClientSecret: "payment_resource_client_secret",
+            sptRedemption: {
+                status: "unsubmitted",
+                eligible: true,
+            },
+            payment: {
+                flow: "hosted_checkout",
+                checkoutUrl: "checkout_url",
+            },
         });
     });
 
@@ -199,6 +208,50 @@ describe("CheckoutClient", () => {
         }).rejects.toThrow(Junction.UnprocessableEntityError);
     });
 
+    test("create_checkout_session_receipt_url (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { file_url: "file_url", expires_at: "2024-01-15T09:30:00Z" };
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/session/checkout_session_id/create_receipt_url")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.createCheckoutSessionReceiptUrl({
+            checkoutSessionId: "checkout_session_id",
+        });
+        expect(response).toEqual({
+            fileUrl: "file_url",
+            expiresAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
+    });
+
+    test("create_checkout_session_receipt_url (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/session/checkout_session_id/create_receipt_url")
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.createCheckoutSessionReceiptUrl({
+                checkoutSessionId: "checkout_session_id",
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
     test("confirm_checkout_session (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
@@ -207,13 +260,12 @@ describe("CheckoutClient", () => {
             checkout_session_id: "checkout_session_id",
             status: "unpaid",
             pay_before: "2021-01-01T00:00:00Z",
-            payment_resource_id: "payment_resource_id",
             order_id: "order_id",
             order_transaction_id: "order_transaction_id",
             appointment_hold_status: "pending",
             appointment_id: "appointment_id",
-            payment_resource_url: "payment_resource_url",
-            payment_resource_client_secret: "payment_resource_client_secret",
+            spt_redemption: { status: "unsubmitted", eligible: true },
+            payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
         };
 
         server
@@ -231,13 +283,18 @@ describe("CheckoutClient", () => {
             checkoutSessionId: "checkout_session_id",
             status: "unpaid",
             payBefore: new Date("2021-01-01T00:00:00.000Z"),
-            paymentResourceId: "payment_resource_id",
             orderId: "order_id",
             orderTransactionId: "order_transaction_id",
             appointmentHoldStatus: "pending",
             appointmentId: "appointment_id",
-            paymentResourceUrl: "payment_resource_url",
-            paymentResourceClientSecret: "payment_resource_client_secret",
+            sptRedemption: {
+                status: "unsubmitted",
+                eligible: true,
+            },
+            payment: {
+                flow: "hosted_checkout",
+                checkoutUrl: "checkout_url",
+            },
         });
     });
 
@@ -262,6 +319,555 @@ describe("CheckoutClient", () => {
         }).rejects.toThrow(Junction.UnprocessableEntityError);
     });
 
+    test("list_addenda (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            data: [
+                {
+                    id: "id",
+                    description: "description",
+                    currency: "USD",
+                    status: "draft",
+                    created_at: "2021-01-01T00:00:00Z",
+                    updated_at: "2021-01-01T00:00:00Z",
+                    approved_at: "2021-01-01T00:00:00Z",
+                    line_items: [
+                        {
+                            public_line_item_code: "order",
+                            code: "code",
+                            description: "description",
+                            calculation_type: "fixed",
+                            tax_category: "lab",
+                        },
+                    ],
+                },
+            ],
+            next_cursor: "next_cursor",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/checkout/v1/addendum")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.listAddenda({
+            nextCursor: "next_cursor",
+            limit: 1,
+        });
+        expect(response).toEqual({
+            data: [
+                {
+                    id: "id",
+                    description: "description",
+                    currency: "USD",
+                    status: "draft",
+                    createdAt: new Date("2021-01-01T00:00:00.000Z"),
+                    updatedAt: new Date("2021-01-01T00:00:00.000Z"),
+                    approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+                    lineItems: [
+                        {
+                            publicLineItemCode: "order",
+                            code: "code",
+                            description: "description",
+                            calculationType: "fixed",
+                            taxCategory: "lab",
+                        },
+                    ],
+                },
+            ],
+            nextCursor: "next_cursor",
+        });
+    });
+
+    test("list_addenda (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/checkout/v1/addendum")
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.listAddenda();
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
+    test("create_addendum (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            description: "description",
+            currency: "USD",
+            line_items: [
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    tax_category: "lab",
+                },
+            ],
+        };
+        const rawResponseBody = {
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            created_at: "2021-01-01T00:00:00Z",
+            updated_at: "2021-01-01T00:00:00Z",
+            approved_at: "2021-01-01T00:00:00Z",
+            line_items: [
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    amount_minor: 1,
+                    percentage_bps: 1,
+                    percentage_basis: "base_quote_subtotal",
+                    tax_category: "lab",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/addendum")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.createAddendum({
+            description: "description",
+            lineItems: [
+                {
+                    publicLineItemCode: "order",
+                    code: "code",
+                    description: "description",
+                    calculationType: "fixed",
+                    taxCategory: "lab",
+                },
+            ],
+        });
+        expect(response).toEqual({
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            createdAt: new Date("2021-01-01T00:00:00.000Z"),
+            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
+            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+            lineItems: [
+                {
+                    publicLineItemCode: "order",
+                    code: "code",
+                    description: "description",
+                    calculationType: "fixed",
+                    amountMinor: 1,
+                    percentageBps: 1,
+                    percentageBasis: "base_quote_subtotal",
+                    taxCategory: "lab",
+                },
+            ],
+        });
+    });
+
+    test("create_addendum (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            description: "description",
+            currency: "USD",
+            line_items: [
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    tax_category: "lab",
+                },
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    tax_category: "lab",
+                },
+            ],
+        };
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/addendum")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.createAddendum({
+                description: "description",
+                lineItems: [
+                    {
+                        publicLineItemCode: "order",
+                        code: "code",
+                        description: "description",
+                        calculationType: "fixed",
+                        taxCategory: "lab",
+                    },
+                    {
+                        publicLineItemCode: "order",
+                        code: "code",
+                        description: "description",
+                        calculationType: "fixed",
+                        taxCategory: "lab",
+                    },
+                ],
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
+    test("get_addendum (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            created_at: "2021-01-01T00:00:00Z",
+            updated_at: "2021-01-01T00:00:00Z",
+            approved_at: "2021-01-01T00:00:00Z",
+            line_items: [
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    amount_minor: 1,
+                    percentage_bps: 1,
+                    percentage_basis: "base_quote_subtotal",
+                    tax_category: "lab",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/checkout/v1/addendum/addendum_id")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.getAddendum({
+            addendumId: "addendum_id",
+        });
+        expect(response).toEqual({
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            createdAt: new Date("2021-01-01T00:00:00.000Z"),
+            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
+            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+            lineItems: [
+                {
+                    publicLineItemCode: "order",
+                    code: "code",
+                    description: "description",
+                    calculationType: "fixed",
+                    amountMinor: 1,
+                    percentageBps: 1,
+                    percentageBasis: "base_quote_subtotal",
+                    taxCategory: "lab",
+                },
+            ],
+        });
+    });
+
+    test("get_addendum (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/checkout/v1/addendum/addendum_id")
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.getAddendum({
+                addendumId: "addendum_id",
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
+    test("update_addendum (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = {
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            created_at: "2021-01-01T00:00:00Z",
+            updated_at: "2021-01-01T00:00:00Z",
+            approved_at: "2021-01-01T00:00:00Z",
+            line_items: [
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    amount_minor: 1,
+                    percentage_bps: 1,
+                    percentage_basis: "base_quote_subtotal",
+                    tax_category: "lab",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/checkout/v1/addendum/addendum_id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.updateAddendum({
+            addendumId: "addendum_id",
+        });
+        expect(response).toEqual({
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            createdAt: new Date("2021-01-01T00:00:00.000Z"),
+            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
+            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+            lineItems: [
+                {
+                    publicLineItemCode: "order",
+                    code: "code",
+                    description: "description",
+                    calculationType: "fixed",
+                    amountMinor: 1,
+                    percentageBps: 1,
+                    percentageBasis: "base_quote_subtotal",
+                    taxCategory: "lab",
+                },
+            ],
+        });
+    });
+
+    test("update_addendum (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .patch("/checkout/v1/addendum/addendum_id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.updateAddendum({
+                addendumId: "addendum_id",
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
+    test("submit_addendum (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            created_at: "2021-01-01T00:00:00Z",
+            updated_at: "2021-01-01T00:00:00Z",
+            approved_at: "2021-01-01T00:00:00Z",
+            line_items: [
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    amount_minor: 1,
+                    percentage_bps: 1,
+                    percentage_basis: "base_quote_subtotal",
+                    tax_category: "lab",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/addendum/addendum_id/submit")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.submitAddendum({
+            addendumId: "addendum_id",
+        });
+        expect(response).toEqual({
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            createdAt: new Date("2021-01-01T00:00:00.000Z"),
+            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
+            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+            lineItems: [
+                {
+                    publicLineItemCode: "order",
+                    code: "code",
+                    description: "description",
+                    calculationType: "fixed",
+                    amountMinor: 1,
+                    percentageBps: 1,
+                    percentageBasis: "base_quote_subtotal",
+                    taxCategory: "lab",
+                },
+            ],
+        });
+    });
+
+    test("submit_addendum (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/addendum/addendum_id/submit")
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.submitAddendum({
+                addendumId: "addendum_id",
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
+    test("archive_addendum (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            created_at: "2021-01-01T00:00:00Z",
+            updated_at: "2021-01-01T00:00:00Z",
+            approved_at: "2021-01-01T00:00:00Z",
+            line_items: [
+                {
+                    public_line_item_code: "order",
+                    code: "code",
+                    description: "description",
+                    calculation_type: "fixed",
+                    amount_minor: 1,
+                    percentage_bps: 1,
+                    percentage_basis: "base_quote_subtotal",
+                    tax_category: "lab",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/addendum/addendum_id/archive")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.archiveAddendum({
+            addendumId: "addendum_id",
+        });
+        expect(response).toEqual({
+            id: "id",
+            description: "description",
+            currency: "USD",
+            status: "draft",
+            createdAt: new Date("2021-01-01T00:00:00.000Z"),
+            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
+            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+            lineItems: [
+                {
+                    publicLineItemCode: "order",
+                    code: "code",
+                    description: "description",
+                    calculationType: "fixed",
+                    amountMinor: 1,
+                    percentageBps: 1,
+                    percentageBasis: "base_quote_subtotal",
+                    taxCategory: "lab",
+                },
+            ],
+        });
+    });
+
+    test("archive_addendum (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/addendum/addendum_id/archive")
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.archiveAddendum({
+                addendumId: "addendum_id",
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
     test("create_quote (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
@@ -271,16 +877,23 @@ describe("CheckoutClient", () => {
             parent_id: "parent_id",
             created_at: "2021-01-01T00:00:00Z",
             expires_at: "2021-01-01T00:00:00Z",
-            modality: "testkit",
-            priority: true,
-            us_state: "us_state",
             order_set: {
                 lab_test_ids: ["lab_test_ids"],
                 add_on: { marker_ids: [1], provider_ids: ["provider_ids"] },
                 lab_account_id: "lab_account_id",
+                parameters: { fasting: "fasting_not_required" },
             },
-            walk_in_collection_networks: ["quest"],
-            line_items: [{ code: "lab_test_fee", amount_minor: 1, currency: "USD" }],
+            variants: [
+                {
+                    conditions: {
+                        collection_method: "testkit",
+                        us_states: ["us_states"],
+                        lab_service_tier: "standard",
+                    },
+                    line_items: [{ code: "order", amount_minor: 1, currency: "USD" }],
+                },
+            ],
+            payout_tier: "instant",
         };
 
         server
@@ -303,9 +916,6 @@ describe("CheckoutClient", () => {
             parentId: "parent_id",
             createdAt: new Date("2021-01-01T00:00:00.000Z"),
             expiresAt: new Date("2021-01-01T00:00:00.000Z"),
-            modality: "testkit",
-            priority: true,
-            usState: "us_state",
             orderSet: {
                 labTestIds: ["lab_test_ids"],
                 addOn: {
@@ -313,15 +923,27 @@ describe("CheckoutClient", () => {
                     providerIds: ["provider_ids"],
                 },
                 labAccountId: "lab_account_id",
+                parameters: {
+                    fasting: "fasting_not_required",
+                },
             },
-            walkInCollectionNetworks: ["quest"],
-            lineItems: [
+            variants: [
                 {
-                    code: "lab_test_fee",
-                    amountMinor: 1,
-                    currency: "USD",
+                    conditions: {
+                        collectionMethod: "testkit",
+                        usStates: ["us_states"],
+                        labServiceTier: "standard",
+                    },
+                    lineItems: [
+                        {
+                            code: "order",
+                            amountMinor: 1,
+                            currency: "USD",
+                        },
+                    ],
                 },
             ],
+            payoutTier: "instant",
         });
     });
 
@@ -359,16 +981,23 @@ describe("CheckoutClient", () => {
             parent_id: "parent_id",
             created_at: "2021-01-01T00:00:00Z",
             expires_at: "2021-01-01T00:00:00Z",
-            modality: "testkit",
-            priority: true,
-            us_state: "us_state",
             order_set: {
                 lab_test_ids: ["lab_test_ids"],
                 add_on: { marker_ids: [1], provider_ids: ["provider_ids"] },
                 lab_account_id: "lab_account_id",
+                parameters: { fasting: "fasting_not_required" },
             },
-            walk_in_collection_networks: ["quest"],
-            line_items: [{ code: "lab_test_fee", amount_minor: 1, currency: "USD" }],
+            variants: [
+                {
+                    conditions: {
+                        collection_method: "testkit",
+                        us_states: ["us_states"],
+                        lab_service_tier: "standard",
+                    },
+                    line_items: [{ code: "order", amount_minor: 1, currency: "USD" }],
+                },
+            ],
+            payout_tier: "instant",
         };
 
         server
@@ -388,9 +1017,6 @@ describe("CheckoutClient", () => {
             parentId: "parent_id",
             createdAt: new Date("2021-01-01T00:00:00.000Z"),
             expiresAt: new Date("2021-01-01T00:00:00.000Z"),
-            modality: "testkit",
-            priority: true,
-            usState: "us_state",
             orderSet: {
                 labTestIds: ["lab_test_ids"],
                 addOn: {
@@ -398,15 +1024,27 @@ describe("CheckoutClient", () => {
                     providerIds: ["provider_ids"],
                 },
                 labAccountId: "lab_account_id",
+                parameters: {
+                    fasting: "fasting_not_required",
+                },
             },
-            walkInCollectionNetworks: ["quest"],
-            lineItems: [
+            variants: [
                 {
-                    code: "lab_test_fee",
-                    amountMinor: 1,
-                    currency: "USD",
+                    conditions: {
+                        collectionMethod: "testkit",
+                        usStates: ["us_states"],
+                        labServiceTier: "standard",
+                    },
+                    lineItems: [
+                        {
+                            code: "order",
+                            amountMinor: 1,
+                            currency: "USD",
+                        },
+                    ],
                 },
             ],
+            payoutTier: "instant",
         });
     });
 
@@ -441,16 +1079,23 @@ describe("CheckoutClient", () => {
             parent_id: "parent_id",
             created_at: "2021-01-01T00:00:00Z",
             expires_at: "2021-01-01T00:00:00Z",
-            modality: "testkit",
-            priority: true,
-            us_state: "us_state",
             order_set: {
                 lab_test_ids: ["lab_test_ids"],
                 add_on: { marker_ids: [1], provider_ids: ["provider_ids"] },
                 lab_account_id: "lab_account_id",
+                parameters: { fasting: "fasting_not_required" },
             },
-            walk_in_collection_networks: ["quest"],
-            line_items: [{ code: "lab_test_fee", amount_minor: 1, currency: "USD" }],
+            variants: [
+                {
+                    conditions: {
+                        collection_method: "testkit",
+                        us_states: ["us_states"],
+                        lab_service_tier: "standard",
+                    },
+                    line_items: [{ code: "order", amount_minor: 1, currency: "USD" }],
+                },
+            ],
+            payout_tier: "instant",
         };
 
         server
@@ -469,9 +1114,6 @@ describe("CheckoutClient", () => {
             parentId: "parent_id",
             createdAt: new Date("2021-01-01T00:00:00.000Z"),
             expiresAt: new Date("2021-01-01T00:00:00.000Z"),
-            modality: "testkit",
-            priority: true,
-            usState: "us_state",
             orderSet: {
                 labTestIds: ["lab_test_ids"],
                 addOn: {
@@ -479,15 +1121,27 @@ describe("CheckoutClient", () => {
                     providerIds: ["provider_ids"],
                 },
                 labAccountId: "lab_account_id",
+                parameters: {
+                    fasting: "fasting_not_required",
+                },
             },
-            walkInCollectionNetworks: ["quest"],
-            lineItems: [
+            variants: [
                 {
-                    code: "lab_test_fee",
-                    amountMinor: 1,
-                    currency: "USD",
+                    conditions: {
+                        collectionMethod: "testkit",
+                        usStates: ["us_states"],
+                        labServiceTier: "standard",
+                    },
+                    lineItems: [
+                        {
+                            code: "order",
+                            amountMinor: 1,
+                            currency: "USD",
+                        },
+                    ],
                 },
             ],
+            payoutTier: "instant",
         });
     });
 

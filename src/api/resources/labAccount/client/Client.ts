@@ -32,7 +32,8 @@ export class LabAccountClient {
      * @example
      *     await client.labAccount.getTeamLabAccounts({
      *         labAccountId: "lab_account_id",
-     *         status: "active"
+     *         status: "active",
+     *         labSlug: "ayumetrix"
      *     })
      */
     public getTeamLabAccounts(
@@ -46,12 +47,16 @@ export class LabAccountClient {
         request: Junction.GetTeamLabAccountsLabAccountRequest = {},
         requestOptions?: LabAccountClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.GetTeamLabAccountsResponse>> {
-        const { labAccountId, status } = request;
+        const { labAccountId, status, labSlug } = request;
         const _queryParams: Record<string, unknown> = {
             lab_account_id: labAccountId,
             status:
                 status !== undefined
                     ? serializers.LabAccountStatus.jsonOrThrow(status, { unrecognizedObjectKeys: "strip" })
+                    : undefined,
+            lab_slug:
+                labSlug !== undefined
+                    ? serializers.Labs.jsonOrThrow(labSlug, { unrecognizedObjectKeys: "strip" })
                     : undefined,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();

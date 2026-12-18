@@ -7,11 +7,8 @@ export interface CheckoutQuote {
     parentId?: string | null;
     createdAt: Date;
     expiresAt: Date;
-    /** ℹ️ This enum is non-exhaustive. */
-    modality: Junction.LabTestCollectionMethod;
-    priority: boolean;
-    usState: string;
     orderSet: Junction.OrderSetRequest;
-    walkInCollectionNetworks: Junction.WalkInCollectionNetworkSlug[];
-    lineItems: Junction.CheckoutQuoteLineItem[];
+    variants: Junction.CheckoutQuoteVariant[];
+    /** ℹ️ This enum is non-exhaustive. */
+    payoutTier?: Junction.PayoutTier | null;
 }
