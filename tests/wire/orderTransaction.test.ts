@@ -277,4 +277,48 @@ describe("OrderTransactionClient", () => {
             });
         }).rejects.toThrow(Junction.UnprocessableEntityError);
     });
+
+    test("create_transaction_result_url (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { file_url: "file_url", expires_at: "2024-01-15T09:30:00Z" };
+
+        server
+            .mockEndpoint()
+            .post("/v3/order_transaction/transaction_id/create_result_url")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.orderTransaction.createTransactionResultUrl({
+            transactionId: "transaction_id",
+        });
+        expect(response).toEqual({
+            fileUrl: "file_url",
+            expiresAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
+    });
+
+    test("create_transaction_result_url (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/v3/order_transaction/transaction_id/create_result_url")
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.orderTransaction.createTransactionResultUrl({
+                transactionId: "transaction_id",
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
 });

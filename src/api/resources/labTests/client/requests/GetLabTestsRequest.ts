@@ -17,7 +17,7 @@ import type * as Junction from "../../../../index.js";
  *     }
  */
 export interface GetLabTestsRequest {
-    /** Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned. */
+    /** Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned. */
     generationMethod?: Junction.LabTestGenerationMethodFilter | null;
     /** Filter by the slug of the lab for these lab tests. */
     labSlug?: string | null;

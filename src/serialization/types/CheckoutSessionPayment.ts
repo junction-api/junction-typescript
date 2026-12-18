@@ -3,14 +3,17 @@
 import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
-import { CheckoutSessionPaymentMethod } from "./CheckoutSessionPaymentMethod.js";
+import { CheckoutPatientExperience } from "./CheckoutPatientExperience.js";
+import { CheckoutSessionPaymentFlow } from "./CheckoutSessionPaymentFlow.js";
 
 export const CheckoutSessionPayment: core.serialization.ObjectSchema<
     serializers.CheckoutSessionPayment.Raw,
     Junction.CheckoutSessionPayment
 > = core.serialization.object({
     channel: core.serialization.stringLiteral("stripe"),
-    method: CheckoutSessionPaymentMethod,
+    flow: CheckoutSessionPaymentFlow,
+    allowSpt: core.serialization.property("allow_spt", core.serialization.boolean().optional()),
+    patientExperience: core.serialization.property("patient_experience", CheckoutPatientExperience.optionalNullable()),
     successUrl: core.serialization.property("success_url", core.serialization.string().optionalNullable()),
     cancelUrl: core.serialization.property("cancel_url", core.serialization.string().optionalNullable()),
 });
@@ -18,7 +21,9 @@ export const CheckoutSessionPayment: core.serialization.ObjectSchema<
 export declare namespace CheckoutSessionPayment {
     export interface Raw {
         channel: "stripe";
-        method: CheckoutSessionPaymentMethod.Raw;
+        flow: CheckoutSessionPaymentFlow.Raw;
+        allow_spt?: boolean | null;
+        patient_experience?: (CheckoutPatientExperience.Raw | null | undefined) | null;
         success_url?: (string | null | undefined) | null;
         cancel_url?: (string | null | undefined) | null;
     }

@@ -3,17 +3,18 @@
 import type * as Junction from "../index.js";
 
 export interface ClientFacingOrder {
-    /** User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api. */
-    userId: string;
-    /** The Vital Order ID */
+    /** Junction user ID. Null for orders awaiting user assignment. */
+    userId?: string | null;
+    /** The Junction Order ID */
     id: string;
     /** Your team id. */
     teamId: string;
+    labAccountId?: string | null;
     /** Patient Details */
     patientDetails?: Junction.ClientFacingPatientDetailsCompatible | null;
     /** Patient Address */
     patientAddress?: Junction.PatientAddressCompatible | null;
-    /** The Vital Test associated with the order */
+    /** The Junction Test associated with the order */
     labTest: Junction.ClientFacingLabTest;
     details: Junction.ClientFacingOrderDetails;
     /** Sample ID */
@@ -21,6 +22,8 @@ export interface ClientFacingOrder {
     /** Notes associated with the order */
     notes?: string | null;
     clinicalNotes?: string | null;
+    /** Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation. */
+    patientCommunicationOverride?: Junction.PatientCommunicationOverride | null;
     /** When your order was created */
     createdAt: Date;
     /** When your order was last updated. */
@@ -31,7 +34,7 @@ export interface ClientFacingOrder {
     /** The latest event in the order's lifecycle. */
     lastEvent: Junction.ClientFacingOrderEvent;
     physician?: Junction.ClientFacingPhysician | null;
-    /** Vital ID of the health insurance. */
+    /** Junction ID of the health insurance. */
     healthInsuranceId?: string | null;
     /** DEPRECATED. Requistion form url. */
     requisitionFormUrl?: string | null;

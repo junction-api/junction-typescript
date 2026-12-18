@@ -10,11 +10,13 @@ export const GetOrderCommunicationSettingsResponse: core.serialization.ObjectSch
 > = core.serialization.object({
     orderId: core.serialization.property("order_id", core.serialization.string()),
     smsEnabled: core.serialization.property("sms_enabled", core.serialization.boolean()),
+    smsRemindersEnabled: core.serialization.property("sms_reminders_enabled", core.serialization.boolean()),
 });
 
 export declare namespace GetOrderCommunicationSettingsResponse {
     export interface Raw {
         order_id: string;
         sms_enabled: boolean;
+        sms_reminders_enabled: boolean;
     }
 }

@@ -14,15 +14,17 @@ import { Interpretation } from "./Interpretation.js";
 import { OrderOrigin } from "./OrderOrigin.js";
 import { OrderTopLevelStatus } from "./OrderTopLevelStatus.js";
 import { PatientAddressCompatible } from "./PatientAddressCompatible.js";
+import { PatientCommunicationOverride } from "./PatientCommunicationOverride.js";
 import { ShippingAddress } from "./ShippingAddress.js";
 
 export const ClientFacingOrder: core.serialization.ObjectSchema<
     serializers.ClientFacingOrder.Raw,
     Junction.ClientFacingOrder
 > = core.serialization.object({
-    userId: core.serialization.property("user_id", core.serialization.string()),
+    userId: core.serialization.property("user_id", core.serialization.string().optionalNullable()),
     id: core.serialization.string(),
     teamId: core.serialization.property("team_id", core.serialization.string()),
+    labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
     patientDetails: core.serialization.property(
         "patient_details",
         ClientFacingPatientDetailsCompatible.optionalNullable(),
@@ -33,6 +35,10 @@ export const ClientFacingOrder: core.serialization.ObjectSchema<
     sampleId: core.serialization.property("sample_id", core.serialization.string().optionalNullable()),
     notes: core.serialization.string().optionalNullable(),
     clinicalNotes: core.serialization.property("clinical_notes", core.serialization.string().optionalNullable()),
+    patientCommunicationOverride: core.serialization.property(
+        "patient_communication_override",
+        PatientCommunicationOverride.optionalNullable(),
+    ),
     createdAt: core.serialization.property("created_at", core.serialization.date()),
     updatedAt: core.serialization.property("updated_at", core.serialization.date()),
     events: core.serialization.list(ClientFacingOrderEvent),
@@ -76,9 +82,10 @@ export const ClientFacingOrder: core.serialization.ObjectSchema<
 
 export declare namespace ClientFacingOrder {
     export interface Raw {
-        user_id: string;
+        user_id?: (string | null | undefined) | null;
         id: string;
         team_id: string;
+        lab_account_id?: (string | null | undefined) | null;
         patient_details?: (ClientFacingPatientDetailsCompatible.Raw | null | undefined) | null;
         patient_address?: (PatientAddressCompatible.Raw | null | undefined) | null;
         lab_test: ClientFacingLabTest.Raw;
@@ -86,6 +93,7 @@ export declare namespace ClientFacingOrder {
         sample_id?: (string | null | undefined) | null;
         notes?: (string | null | undefined) | null;
         clinical_notes?: (string | null | undefined) | null;
+        patient_communication_override?: (PatientCommunicationOverride.Raw | null | undefined) | null;
         created_at: string;
         updated_at: string;
         events: ClientFacingOrderEvent.Raw[];

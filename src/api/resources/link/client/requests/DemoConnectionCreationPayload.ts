@@ -10,8 +10,8 @@ import type * as Junction from "../../../../index.js";
  *     }
  */
 export interface DemoConnectionCreationPayload {
-    /** Vital user ID */
+    /** Junction user ID */
     userId: string;
-    /** Demo provider. For more information, please check out our docs (https://docs.tryvital.io/wearables/providers/test_data) ℹ️ This enum is non-exhaustive. */
+    /** Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive. */
     provider: Junction.DemoProviders;
 }

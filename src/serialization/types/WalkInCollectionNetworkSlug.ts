@@ -7,8 +7,8 @@ import type * as serializers from "../index.js";
 export const WalkInCollectionNetworkSlug: core.serialization.Schema<
     serializers.WalkInCollectionNetworkSlug.Raw,
     Junction.WalkInCollectionNetworkSlug
-> = core.serialization.enum_(["quest", "sonora_quest", "labcorp", "bioreference"]);
+> = core.serialization.enum_(["quest", "sonora_quest", "labcorp", "bioreference", "moms"]);
 
 export declare namespace WalkInCollectionNetworkSlug {
-    export type Raw = "quest" | "sonora_quest" | "labcorp" | "bioreference";
+    export type Raw = "quest" | "sonora_quest" | "labcorp" | "bioreference" | "moms";
 }

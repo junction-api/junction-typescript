@@ -3,18 +3,27 @@
 import type * as Junction from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
+import { PhlebotomyAppointmentCancellationReasonCode } from "../../../../types/PhlebotomyAppointmentCancellationReasonCode.js";
 
 export const ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest: core.serialization.Schema<
     serializers.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest.Raw,
     Omit<Junction.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest, "orderId">
 > = core.serialization.object({
-    cancellationReasonId: core.serialization.property("cancellation_reason_id", core.serialization.string()),
+    cancellationReason: core.serialization.property(
+        "cancellation_reason",
+        PhlebotomyAppointmentCancellationReasonCode.optionalNullable(),
+    ),
+    cancellationReasonId: core.serialization.property(
+        "cancellation_reason_id",
+        core.serialization.string().optionalNullable(),
+    ),
     notes: core.serialization.string().optionalNullable(),
 });
 
 export declare namespace ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest {
     export interface Raw {
-        cancellation_reason_id: string;
+        cancellation_reason?: (PhlebotomyAppointmentCancellationReasonCode.Raw | null | undefined) | null;
+        cancellation_reason_id?: (string | null | undefined) | null;
         notes?: (string | null | undefined) | null;
     }
 }

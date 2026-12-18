@@ -8,13 +8,14 @@
  *         name: "name",
  *         aLaCarteEnabled: true,
  *         includePricing: true,
+ *         pricing: "platform",
  *         labAccountId: "lab_account_id",
  *         page: 1,
  *         size: 1
  *     }
  */
 export interface GetMarkersLabTestsRequest {
-    /** The identifier Vital assigned to a lab partner. */
+    /** The identifier Junction assigned to a lab partner. */
     labId?: (number | null) | (number | null)[];
     /** The slug of the lab for these markers. If both lab_id and lab_slug are provided, lab_slug will be used. */
     labSlug?: string | null;
@@ -22,6 +23,7 @@ export interface GetMarkersLabTestsRequest {
     name?: string | null;
     aLaCarteEnabled?: boolean | null;
     includePricing?: boolean | null;
+    pricing?: "platform" | null;
     /** The lab account ID. This lab account is used to determine the availability of markers and lab tests. */
     labAccountId?: string | null;
     page?: number | null;

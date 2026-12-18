@@ -14,4 +14,5 @@ export interface SearchOrderableTestsBody {
     /** ℹ️ This enum is non-exhaustive. */
     targetLab: Junction.CompendiumSearchLabs;
     perProviderLimit?: number;
+    labAccountId?: string | null;
 }

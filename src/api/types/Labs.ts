@@ -17,5 +17,6 @@ export const Labs = {
     MyUti: "my_uti",
     Crl: "crl",
     Mtl: "mtl",
+    Slopes: "slopes",
 } as const;
 export type Labs = (typeof Labs)[keyof typeof Labs];

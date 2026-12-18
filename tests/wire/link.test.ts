@@ -716,7 +716,7 @@ describe("LinkClient", () => {
         const rawRequestBody = { user_id: "user_id", provider: "apple_health_kit" };
         const rawResponseBody = {
             success: true,
-            detail: "Connected user 37c9c3fa-49e8-4d60-8cc8-328cba420f30 to provider fitbit",
+            detail: "Connected user 37c9c3fa-49e8-4d60-8cc8-328cba420f30 to provider whoop_v2",
         };
 
         server
@@ -734,7 +734,7 @@ describe("LinkClient", () => {
         });
         expect(response).toEqual({
             success: true,
-            detail: "Connected user 37c9c3fa-49e8-4d60-8cc8-328cba420f30 to provider fitbit",
+            detail: "Connected user 37c9c3fa-49e8-4d60-8cc8-328cba420f30 to provider whoop_v2",
         });
     });
 

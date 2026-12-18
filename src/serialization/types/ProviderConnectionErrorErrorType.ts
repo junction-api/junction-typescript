@@ -15,6 +15,7 @@ export const ProviderConnectionErrorErrorType: core.serialization.Schema<
     "required_scopes_not_granted",
     "provider_credential_error",
     "provider_password_expired",
+    "provider_subscription_required",
     "unknown",
 ]);
 
@@ -27,5 +28,6 @@ export declare namespace ProviderConnectionErrorErrorType {
         | "required_scopes_not_granted"
         | "provider_credential_error"
         | "provider_password_expired"
+        | "provider_subscription_required"
         | "unknown";
 }
