@@ -1,3 +1,29 @@
+## 3.0.0 - 2026-12-18
+
+### Added
+
+* **Test-kit fulfillment** — added `TestkitFulfillmentClient` methods for creating, retrieving, listing, and cancelling fulfillments and listing their orders, with types and webhook events for unregistered test kits.
+* **Unassigned order lifecycle** — added assigned and unassigned order webhook variants so orders created before registration can be represented without user identifiers.
+* **Lab operations** — added methods for clinical reports, collection instructions, ABNs, labels, requisitions, result files, order communications, promotions, test version history, phlebotomy cancellation reasons, unmatched-result activity and physicians, and organization-template resolution.
+* **Typed service errors** — added `ConflictError`, `InternalServerError`, and `ServiceUnavailableError`.
+* **Historical-pull progress** — added in-progress webhook types for supported timeseries resources.
+
+### Changed
+
+* **Orders awaiting registration** — `ClientFacingOrder.userId` is now optional and is absent until an unregistered test-kit order is assigned to a user.
+* **Order webhook typing** — `ClientFacingOrderChanged` is now a union of `ClientFacingAssignedOrderChanged` and `ClientFacingUnassignedOrderChanged`. Assigned-order webhook payloads retain their existing fields; narrow the event variant before reading user identifiers.
+* **Unmatched results** — `LabTestsClient.getUnmatchedResult()` now returns `UnmatchedResult` directly; the type adds physician, lab-account, critical-review, activity, accession-number, and collection-date details.
+* **Returned lab data** — lab-test, communication-settings, lab-account, and team lab-account responses include newly required metadata fields.
+
+### Removed
+
+* **Unmatched-result staleness flag** — removed `UnmatchedResult.isStale`; use the result's current review and activity state.
+
+### Beta
+
+* **Checkout payments** — replaced payment `method` with `flow` and moved hosted-checkout URLs and PaymentIntent secrets into a discriminated `payment` handoff. Added patient-experience and shared-payment-token controls, receipt URLs, and appointment and payee details.
+
+
 ## 2.0.0 - 2026-09-24
 
 ### Added
