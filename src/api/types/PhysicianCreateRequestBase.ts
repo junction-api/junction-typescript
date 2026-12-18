@@ -3,7 +3,7 @@
 export interface PhysicianCreateRequestBase {
     firstName: string;
     lastName: string;
-    email?: string | null;
     npi: string;
     licensedStates?: string[];
+    email?: string | null;
 }

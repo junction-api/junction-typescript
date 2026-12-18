@@ -10,7 +10,8 @@ import type * as Junction from "../../../../index.js";
  *         siteCodes: ["site_codes"],
  *         zipCode: "zip_code",
  *         radius: "10",
- *         allowStale: true
+ *         allowStale: true,
+ *         orderId: "order_id"
  *     }
  */
 export interface GetPscAppointmentAvailabilityLabTestsRequest {
@@ -24,6 +25,8 @@ export interface GetPscAppointmentAvailabilityLabTestsRequest {
     zipCode?: string | null;
     /** Radius in which to search in miles */
     radius?: Junction.AllowedRadius | null;
-    /** If true, allows cached availability data to be returned. */
+    /** Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability. */
     allowStale?: boolean | null;
+    /** Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them. */
+    orderId?: string | null;
 }

@@ -20,6 +20,7 @@ export const Labs: core.serialization.Schema<serializers.Labs.Raw, Junction.Labs
     "my_uti",
     "crl",
     "mtl",
+    "slopes",
 ]);
 
 export declare namespace Labs {
@@ -38,5 +39,6 @@ export declare namespace Labs {
         | "nexus"
         | "my_uti"
         | "crl"
-        | "mtl";
+        | "mtl"
+        | "slopes";
 }

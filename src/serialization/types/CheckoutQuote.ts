@@ -6,6 +6,7 @@ import type * as serializers from "../index.js";
 import { CheckoutQuoteLineItem } from "./CheckoutQuoteLineItem.js";
 import { LabTestCollectionMethod } from "./LabTestCollectionMethod.js";
 import { OrderSetRequest } from "./OrderSetRequest.js";
+import { PayoutTier } from "./PayoutTier.js";
 import { WalkInCollectionNetworkSlug } from "./WalkInCollectionNetworkSlug.js";
 
 export const CheckoutQuote: core.serialization.ObjectSchema<serializers.CheckoutQuote.Raw, Junction.CheckoutQuote> =
@@ -23,6 +24,7 @@ export const CheckoutQuote: core.serialization.ObjectSchema<serializers.Checkout
             core.serialization.list(WalkInCollectionNetworkSlug),
         ),
         lineItems: core.serialization.property("line_items", core.serialization.list(CheckoutQuoteLineItem)),
+        payoutTier: core.serialization.property("payout_tier", PayoutTier.optionalNullable()),
     });
 
 export declare namespace CheckoutQuote {
@@ -37,5 +39,6 @@ export declare namespace CheckoutQuote {
         order_set: OrderSetRequest.Raw;
         walk_in_collection_networks: WalkInCollectionNetworkSlug.Raw[];
         line_items: CheckoutQuoteLineItem.Raw[];
+        payout_tier?: (PayoutTier.Raw | null | undefined) | null;
     }
 }

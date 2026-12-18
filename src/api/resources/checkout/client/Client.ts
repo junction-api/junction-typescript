@@ -43,7 +43,7 @@ export class CheckoutClient {
      *         userId: "user_id",
      *         payment: {
      *             channel: "stripe",
-     *             method: "checkout_session"
+     *             flow: "hosted_checkout"
      *         },
      *         patientDetails: {
      *             firstName: "first_name",
@@ -153,7 +153,8 @@ export class CheckoutClient {
      *
      * @example
      *     await client.checkout.getCheckoutSession({
-     *         checkoutSessionId: "checkout_session_id"
+     *         checkoutSessionId: "checkout_session_id",
+     *         includePayment: true
      *     })
      */
     public getCheckoutSession(
@@ -167,7 +168,10 @@ export class CheckoutClient {
         request: Junction.GetCheckoutSessionCheckoutRequest,
         requestOptions?: CheckoutClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.CheckoutSession>> {
-        const { checkoutSessionId } = request;
+        const { checkoutSessionId, includePayment } = request;
+        const _queryParams: Record<string, unknown> = {
+            include_payment: includePayment,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -183,7 +187,11 @@ export class CheckoutClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -228,6 +236,97 @@ export class CheckoutClient {
             _response.rawResponse,
             "GET",
             "/checkout/v1/session/{checkout_session_id}",
+        );
+    }
+
+    /**
+     * Create a short-lived download URL for the checkout session's receipt PDF.
+     *
+     * The receipt is available once the card payment is captured. Until then the card is only authorized and this
+     * returns 404. It shows the quote's lines, naming the lab on each line paid to it, then tax and the total.
+     *
+     * @param {Junction.CreateCheckoutSessionReceiptUrlCheckoutRequest} request
+     * @param {CheckoutClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.checkout.createCheckoutSessionReceiptUrl({
+     *         checkoutSessionId: "checkout_session_id"
+     *     })
+     */
+    public createCheckoutSessionReceiptUrl(
+        request: Junction.CreateCheckoutSessionReceiptUrlCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createCheckoutSessionReceiptUrl(request, requestOptions));
+    }
+
+    private async __createCheckoutSessionReceiptUrl(
+        request: Junction.CreateCheckoutSessionReceiptUrlCheckoutRequest,
+        requestOptions?: CheckoutClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { checkoutSessionId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `checkout/v1/session/${core.url.encodePathParam(checkoutSessionId)}/create_receipt_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/checkout/v1/session/{checkout_session_id}/create_receipt_url",
         );
     }
 

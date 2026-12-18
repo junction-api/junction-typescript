@@ -24,6 +24,7 @@ import { SleepClient } from "./api/resources/sleep/client/Client.js";
 import { SleepCycleClient } from "./api/resources/sleepCycle/client/Client.js";
 import { TeamClient } from "./api/resources/team/client/Client.js";
 import { TestkitClient } from "./api/resources/testkit/client/Client.js";
+import { TestkitFulfillmentClient } from "./api/resources/testkitFulfillment/client/Client.js";
 import { UserClient } from "./api/resources/user/client/Client.js";
 import { VitalsClient } from "./api/resources/vitals/client/Client.js";
 import { WorkoutsClient } from "./api/resources/workouts/client/Client.js";
@@ -56,6 +57,7 @@ export class JunctionClient {
     protected _providers: ProvidersClient | undefined;
     protected _introspect: IntrospectClient | undefined;
     protected _labTests: LabTestsClient | undefined;
+    protected _testkitFulfillment: TestkitFulfillmentClient | undefined;
     protected _compendium: CompendiumClient | undefined;
     protected _labAccount: LabAccountClient | undefined;
     protected _orderTransaction: OrderTransactionClient | undefined;
@@ -137,6 +139,10 @@ export class JunctionClient {
 
     public get labTests(): LabTestsClient {
         return (this._labTests ??= new LabTestsClient(this._options));
+    }
+
+    public get testkitFulfillment(): TestkitFulfillmentClient {
+        return (this._testkitFulfillment ??= new TestkitFulfillmentClient(this._options));
     }
 
     public get compendium(): CompendiumClient {

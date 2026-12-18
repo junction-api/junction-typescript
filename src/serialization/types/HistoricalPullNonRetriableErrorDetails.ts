@@ -7,8 +7,13 @@ import type * as serializers from "../index.js";
 export const HistoricalPullNonRetriableErrorDetails: core.serialization.Schema<
     serializers.HistoricalPullNonRetriableErrorDetails.Raw,
     Junction.HistoricalPullNonRetriableErrorDetails
-> = core.serialization.enum_(["non_retriable_error", "unexpected_error", "retry_quota_exhausted"]);
+> = core.serialization.enum_([
+    "non_retriable_error",
+    "unexpected_error",
+    "retry_quota_exhausted",
+    "sdk_window_skipped",
+]);
 
 export declare namespace HistoricalPullNonRetriableErrorDetails {
-    export type Raw = "non_retriable_error" | "unexpected_error" | "retry_quota_exhausted";
+    export type Raw = "non_retriable_error" | "unexpected_error" | "retry_quota_exhausted" | "sdk_window_skipped";
 }

@@ -262,6 +262,7 @@ export class LabTestsClient {
      * @example
      *     await client.labTests.getById({
      *         labTestId: "lab_test_id",
+     *         version: 1,
      *         labAccountId: "lab_account_id"
      *     })
      */
@@ -276,8 +277,9 @@ export class LabTestsClient {
         request: Junction.GetByIdLabTestsRequest,
         requestOptions?: LabTestsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.ClientFacingLabTest>> {
-        const { labTestId, labAccountId } = request;
+        const { labTestId, version, labAccountId } = request;
         const _queryParams: Record<string, unknown> = {
+            version,
             lab_account_id: labAccountId,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -444,6 +446,7 @@ export class LabTestsClient {
      *         name: "name",
      *         aLaCarteEnabled: true,
      *         includePricing: true,
+     *         pricing: "platform",
      *         labAccountId: "lab_account_id",
      *         page: 1,
      *         size: 1
@@ -460,13 +463,14 @@ export class LabTestsClient {
         request: Junction.GetMarkersLabTestsRequest = {},
         requestOptions?: LabTestsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.GetMarkersResponse>> {
-        const { labId, labSlug, name, aLaCarteEnabled, includePricing, labAccountId, page, size } = request;
+        const { labId, labSlug, name, aLaCarteEnabled, includePricing, pricing, labAccountId, page, size } = request;
         const _queryParams: Record<string, unknown> = {
             lab_id: labId,
             lab_slug: labSlug,
             name,
             a_la_carte_enabled: aLaCarteEnabled,
             include_pricing: includePricing,
+            pricing: pricing !== undefined ? pricing : undefined,
             lab_account_id: labAccountId,
             page,
             size,
@@ -646,6 +650,7 @@ export class LabTestsClient {
      * @example
      *     await client.labTests.getMarkersForLabTest({
      *         labTestId: "lab_test_id",
+     *         version: 1,
      *         labAccountId: "lab_account_id",
      *         page: 1,
      *         size: 1
@@ -662,8 +667,9 @@ export class LabTestsClient {
         request: Junction.GetMarkersForLabTestLabTestsRequest,
         requestOptions?: LabTestsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.GetMarkersResponse>> {
-        const { labTestId, labAccountId, page, size } = request;
+        const { labTestId, version, labAccountId, page, size } = request;
         const _queryParams: Record<string, unknown> = {
+            version,
             lab_account_id: labAccountId,
             page,
             size,
@@ -895,6 +901,278 @@ export class LabTestsClient {
     }
 
     /**
+     * List immutable marker-set versions under the established lab-tests resource.
+     *
+     * @param {Junction.GetVersionHistoryLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.getVersionHistory({
+     *         labTestId: "lab_test_id",
+     *         nextCursor: "next_cursor",
+     *         size: 1
+     *     })
+     */
+    public getVersionHistory(
+        request: Junction.GetVersionHistoryLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.GetLabTestVersionHistoryResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getVersionHistory(request, requestOptions));
+    }
+
+    private async __getVersionHistory(
+        request: Junction.GetVersionHistoryLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.GetLabTestVersionHistoryResponse>> {
+        const { labTestId, nextCursor, size } = request;
+        const _queryParams: Record<string, unknown> = {
+            next_cursor: nextCursor,
+            size,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/lab_tests/${core.url.encodePathParam(labTestId)}/version`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.GetLabTestVersionHistoryResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/lab_tests/{lab_test_id}/version",
+        );
+    }
+
+    /**
+     * @param {Junction.ListPromotionsLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.listPromotions({
+     *         sourceSandboxLabTestIds: ["source_sandbox_lab_test_ids"]
+     *     })
+     */
+    public listPromotions(
+        request: Junction.ListPromotionsLabTestsRequest = {},
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.LabTestPromotion[]> {
+        return core.HttpResponsePromise.fromPromise(this.__listPromotions(request, requestOptions));
+    }
+
+    private async __listPromotions(
+        request: Junction.ListPromotionsLabTestsRequest = {},
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.LabTestPromotion[]>> {
+        const { sourceSandboxLabTestIds } = request;
+        const _queryParams: Record<string, unknown> = {
+            source_sandbox_lab_test_ids: sourceSandboxLabTestIds,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                "v3/lab_test_promotion",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.labTests.listPromotions.Response.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v3/lab_test_promotion");
+    }
+
+    /**
+     * @param {Junction.ResolveOrgTemplateLabTestLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.resolveOrgTemplateLabTest({
+     *         templateId: "template_id"
+     *     })
+     */
+    public resolveOrgTemplateLabTest(
+        request: Junction.ResolveOrgTemplateLabTestLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.ResolveLabTestTemplateResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__resolveOrgTemplateLabTest(request, requestOptions));
+    }
+
+    private async __resolveOrgTemplateLabTest(
+        request: Junction.ResolveOrgTemplateLabTestLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.ResolveLabTestTemplateResponse>> {
+        const { templateId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/lab_test_template/${core.url.encodePathParam(templateId)}/lab_test`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ResolveLabTestTemplateResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/lab_test_template/{template_id}/lab_test",
+        );
+    }
+
+    /**
      * @param {Junction.EstimateOrderSetPricingBody} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -1000,7 +1278,9 @@ export class LabTestsClient {
      *         labTestLimit: 1,
      *         nextCursor: "next_cursor",
      *         includePricing: true,
+     *         pricing: "platform",
      *         labAccountId: "lab_account_id",
+     *         visibility: "team",
      *         generationMethod: "auto",
      *         labSlug: "lab_slug",
      *         collectionMethod: "testkit",
@@ -1027,7 +1307,9 @@ export class LabTestsClient {
             labTestLimit,
             nextCursor,
             includePricing,
+            pricing,
             labAccountId,
+            visibility,
             generationMethod,
             labSlug,
             collectionMethod,
@@ -1042,7 +1324,14 @@ export class LabTestsClient {
             lab_test_limit: labTestLimit,
             next_cursor: nextCursor,
             include_pricing: includePricing,
+            pricing: pricing !== undefined ? pricing : undefined,
             lab_account_id: labAccountId,
+            visibility:
+                visibility !== undefined
+                    ? serializers.GetPaginatedLabTestsRequestVisibility.jsonOrThrow(visibility, {
+                          unrecognizedObjectKeys: "strip",
+                      })
+                    : undefined,
             generation_method:
                 generationMethod !== undefined
                     ? serializers.LabTestGenerationMethodFilter.jsonOrThrow(generationMethod, {
@@ -1139,6 +1428,101 @@ export class LabTestsClient {
     }
 
     /**
+     * Get the tube count for an at-home phlebotomy lab test.
+     *
+     * Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+     * account. Other labs may also generate and store a collection-instructions PDF.
+     *
+     * @param {Junction.GetLabTestCollectionInstructionsLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.getLabTestCollectionInstructions({
+     *         labTestId: "lab_test_id"
+     *     })
+     */
+    public getLabTestCollectionInstructions(
+        request: Junction.GetLabTestCollectionInstructionsLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.GetLabTestCollectionInstructionsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getLabTestCollectionInstructions(request, requestOptions));
+    }
+
+    private async __getLabTestCollectionInstructions(
+        request: Junction.GetLabTestCollectionInstructionsLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.GetLabTestCollectionInstructionsResponse>> {
+        const { labTestId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/lab_test/${core.url.encodePathParam(labTestId)}/collection_instructions`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.GetLabTestCollectionInstructionsResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/lab_test/{lab_test_id}/collection_instructions",
+        );
+    }
+
+    /**
+     * @deprecated
+     *
+     * GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+     *
      * @throws {@link Junction.UnprocessableEntityError}
      */
     public getLabTestCollectionInstructionPdf(
@@ -1210,6 +1594,182 @@ export class LabTestsClient {
     }
 
     /**
+     * Create a short-lived download URL for a lab test's collection instructions PDF.
+     *
+     * @param {Junction.CreateLabTestCollectionInstructionUrlLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.createLabTestCollectionInstructionUrl({
+     *         labTestId: "lab_test_id"
+     *     })
+     */
+    public createLabTestCollectionInstructionUrl(
+        request: Junction.CreateLabTestCollectionInstructionUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__createLabTestCollectionInstructionUrl(request, requestOptions),
+        );
+    }
+
+    private async __createLabTestCollectionInstructionUrl(
+        request: Junction.CreateLabTestCollectionInstructionUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { labTestId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/lab_test/${core.url.encodePathParam(labTestId)}/create_collection_instruction_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/lab_test/{lab_test_id}/create_collection_instruction_url",
+        );
+    }
+
+    /**
+     * @param {Junction.GetPromotionSourceLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.getPromotionSource({
+     *         labTestId: "lab_test_id"
+     *     })
+     */
+    public getPromotionSource(
+        request: Junction.GetPromotionSourceLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.LabTestPromotionSource> {
+        return core.HttpResponsePromise.fromPromise(this.__getPromotionSource(request, requestOptions));
+    }
+
+    private async __getPromotionSource(
+        request: Junction.GetPromotionSourceLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.LabTestPromotionSource>> {
+        const { labTestId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/lab_test/${core.url.encodePathParam(labTestId)}/promotion_source`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.LabTestPromotionSource.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/lab_test/{lab_test_id}/promotion_source",
+        );
+    }
+
+    /**
      * GET many orders with filters.
      *
      * @param {Junction.GetOrdersLabTestsRequest} request
@@ -1235,6 +1795,9 @@ export class LabTestsClient {
      *         patientName: "patient_name",
      *         shippingRecipientName: "shipping_recipient_name",
      *         orderIds: ["order_ids"],
+     *         labIds: [1],
+     *         labAccountId: "lab_account_id",
+     *         labTestIds: ["lab_test_ids"],
      *         orderTransactionId: "order_transaction_id",
      *         page: 1,
      *         size: 1
@@ -1268,6 +1831,9 @@ export class LabTestsClient {
             patientName,
             shippingRecipientName,
             orderIds,
+            labIds,
+            labAccountId,
+            labTestIds,
             orderTransactionId,
             page,
             size,
@@ -1322,6 +1888,9 @@ export class LabTestsClient {
             patient_name: patientName,
             shipping_recipient_name: shippingRecipientName,
             order_ids: orderIds,
+            lab_ids: labIds,
+            lab_account_id: labAccountId,
+            lab_test_ids: labTestIds,
             order_transaction_id: orderTransactionId,
             page,
             size,
@@ -1395,6 +1964,7 @@ export class LabTestsClient {
      * @param {Junction.GetPhlebotomyAppointmentAvailabilityLabTestsRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.BadRequestError}
      * @throws {@link Junction.UnprocessableEntityError}
      *
      * @example
@@ -1471,6 +2041,8 @@ export class LabTestsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
@@ -1504,7 +2076,9 @@ export class LabTestsClient {
      * @param {Junction.BookPhlebotomyAppointmentLabTestsRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.BadRequestError}
      * @throws {@link Junction.UnprocessableEntityError}
+     * @throws {@link Junction.InternalServerError}
      *
      * @example
      *     await client.labTests.bookPhlebotomyAppointment({
@@ -1568,9 +2142,21 @@ export class LabTestsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Junction.InternalServerError(
+                        serializers.PatientPhoneNumberNotFoundResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1601,7 +2187,9 @@ export class LabTestsClient {
      * @param {Junction.RequestAppointmentRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.BadRequestError}
      * @throws {@link Junction.UnprocessableEntityError}
+     * @throws {@link Junction.InternalServerError}
      *
      * @example
      *     await client.labTests.requestPhlebotomyAppointment({
@@ -1669,9 +2257,21 @@ export class LabTestsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Junction.InternalServerError(
+                        serializers.PatientPhoneNumberNotFoundResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1702,7 +2302,9 @@ export class LabTestsClient {
      * @param {Junction.ReschedulePhlebotomyAppointmentLabTestsRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.BadRequestError}
      * @throws {@link Junction.UnprocessableEntityError}
+     * @throws {@link Junction.InternalServerError}
      *
      * @example
      *     await client.labTests.reschedulePhlebotomyAppointment({
@@ -1766,9 +2368,21 @@ export class LabTestsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Junction.InternalServerError(
+                        serializers.PatientPhoneNumberNotFoundResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1799,12 +2413,13 @@ export class LabTestsClient {
      * @param {Junction.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.BadRequestError}
      * @throws {@link Junction.UnprocessableEntityError}
+     * @throws {@link Junction.InternalServerError}
      *
      * @example
      *     await client.labTests.cancelPhlebotomyAppointment({
-     *         orderId: "order_id",
-     *         cancellationReasonId: "cancellation_reason_id"
+     *         orderId: "order_id"
      *     })
      */
     public cancelPhlebotomyAppointment(
@@ -1864,9 +2479,21 @@ export class LabTestsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Junction.InternalServerError(
+                        serializers.PatientPhoneNumberNotFoundResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -1892,7 +2519,11 @@ export class LabTestsClient {
     }
 
     /**
-     * Get the list of reasons for cancelling an at-home phlebotomy appointment.
+     * @deprecated
+     *
+     * Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+     *
+     * Use the order's cancellation reasons instead, which are the ones its appointment accepts.
      *
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -1962,12 +2593,118 @@ export class LabTestsClient {
     }
 
     /**
+     * Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+     *
+     * @param {Junction.GetPhlebotomyCancellationReasonsLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.BadRequestError}
+     * @throws {@link Junction.UnprocessableEntityError}
+     * @throws {@link Junction.InternalServerError}
+     *
+     * @example
+     *     await client.labTests.getPhlebotomyCancellationReasons({
+     *         orderId: "order_id"
+     *     })
+     */
+    public getPhlebotomyCancellationReasons(
+        request: Junction.GetPhlebotomyCancellationReasonsLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.GetOrderPhlebotomyAppointmentCancellationReasonsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getPhlebotomyCancellationReasons(request, requestOptions));
+    }
+
+    private async __getPhlebotomyCancellationReasons(
+        request: Junction.GetPhlebotomyCancellationReasonsLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.GetOrderPhlebotomyAppointmentCancellationReasonsResponse>> {
+        const { orderId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/phlebotomy/appointment/cancellation_reason`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.GetOrderPhlebotomyAppointmentCancellationReasonsResponse.parseOrThrow(
+                    _response.body,
+                    {
+                        unrecognizedObjectKeys: "passthrough",
+                        allowUnrecognizedUnionMembers: true,
+                        allowUnrecognizedEnumValues: true,
+                        breadcrumbsPrefix: ["response"],
+                    },
+                ),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Junction.InternalServerError(
+                        serializers.PatientPhoneNumberNotFoundResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/order/{order_id}/phlebotomy/appointment/cancellation_reason",
+        );
+    }
+
+    /**
      * Get the appointment associated with an order.
      *
      * @param {Junction.GetPhlebotomyAppointmentLabTestsRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Junction.UnprocessableEntityError}
+     * @throws {@link Junction.InternalServerError}
      *
      * @example
      *     await client.labTests.getPhlebotomyAppointment({
@@ -2025,6 +2762,16 @@ export class LabTestsClient {
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Junction.InternalServerError(
+                        serializers.PatientPhoneNumberNotFoundResponse.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,
                             allowUnrecognizedEnumValues: true,
@@ -2369,7 +3116,9 @@ export class LabTestsClient {
     }
 
     /**
-     * This endpoint returns the lab results for the order.
+     * @deprecated
+     *
+     * This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
      *
      * @throws {@link Junction.UnprocessableEntityError}
      */
@@ -2438,6 +3187,94 @@ export class LabTestsClient {
             _response.rawResponse,
             "GET",
             "/v3/order/{order_id}/result/pdf",
+        );
+    }
+
+    /**
+     * Create a short-lived download URL for the order's result PDF.
+     *
+     * @param {Junction.CreateResultUrlLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.createResultUrl({
+     *         orderId: "order_id"
+     *     })
+     */
+    public createResultUrl(
+        request: Junction.CreateResultUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createResultUrl(request, requestOptions));
+    }
+
+    private async __createResultUrl(
+        request: Junction.CreateResultUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { orderId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/create_result_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/order/{order_id}/create_result_url",
         );
     }
 
@@ -2614,7 +3451,106 @@ export class LabTestsClient {
     }
 
     /**
-     * This endpoint returns the printed labels for the order.
+     * Return the current released Labcorp clinical report, including preliminary reports.
+     *
+     * The saved report preserves the lab's specimen, test, observation, and note
+     * structure. Lab times retain their source precision and have no inferred timezone.
+     *
+     * @param {Junction.GetClinicalReportLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.BadRequestError}
+     * @throws {@link Junction.NotFoundError}
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.getClinicalReport({
+     *         orderId: "order_id"
+     *     })
+     */
+    public getClinicalReport(
+        request: Junction.GetClinicalReportLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.GetOrderClinicalReportResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getClinicalReport(request, requestOptions));
+    }
+
+    private async __getClinicalReport(
+        request: Junction.GetClinicalReportLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.GetOrderClinicalReportResponse>> {
+        const { orderId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/clinical_report`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.GetOrderClinicalReportResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
+                case 404:
+                    throw new Junction.NotFoundError(_response.error.body, _response.rawResponse);
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/order/{order_id}/clinical_report",
+        );
+    }
+
+    /**
+     * @deprecated
+     *
+     * This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
      *
      * @throws {@link Junction.UnprocessableEntityError}
      */
@@ -2695,9 +3631,108 @@ export class LabTestsClient {
     }
 
     /**
+     * Create a short-lived download URL for the order's printed labels PDF.
+     *
+     * @param {Junction.CreateOrderLabelsUrlLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.createOrderLabelsUrl({
+     *         orderId: "order_id",
+     *         numberOfLabels: 1,
+     *         collectionDate: new Date("2024-01-15T09:30:00.000Z")
+     *     })
+     */
+    public createOrderLabelsUrl(
+        request: Junction.CreateOrderLabelsUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createOrderLabelsUrl(request, requestOptions));
+    }
+
+    private async __createOrderLabelsUrl(
+        request: Junction.CreateOrderLabelsUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { orderId, numberOfLabels, collectionDate } = request;
+        const _queryParams: Record<string, unknown> = {
+            number_of_labels: numberOfLabels,
+            collection_date: collectionDate.toISOString(),
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/create_labels_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/order/{order_id}/create_labels_url",
+        );
+    }
+
+    /**
      * @param {Junction.GetPscAppointmentAvailabilityLabTestsRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.BadRequestError}
      * @throws {@link Junction.NotFoundError}
      * @throws {@link Junction.UnprocessableEntityError}
      *
@@ -2708,7 +3743,8 @@ export class LabTestsClient {
      *         siteCodes: ["site_codes"],
      *         zipCode: "zip_code",
      *         radius: "10",
-     *         allowStale: true
+     *         allowStale: true,
+     *         orderId: "order_id"
      *     })
      */
     public getPscAppointmentAvailability(
@@ -2722,7 +3758,7 @@ export class LabTestsClient {
         request: Junction.GetPscAppointmentAvailabilityLabTestsRequest,
         requestOptions?: LabTestsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.AppointmentAvailabilitySlots>> {
-        const { lab, startDate, siteCodes, zipCode, radius, allowStale } = request;
+        const { lab, startDate, siteCodes, zipCode, radius, allowStale, orderId } = request;
         const _queryParams: Record<string, unknown> = {
             lab: serializers.AppointmentPscLabs.jsonOrThrow(lab, { unrecognizedObjectKeys: "strip" }),
             start_date: startDate,
@@ -2733,6 +3769,7 @@ export class LabTestsClient {
                     ? serializers.AllowedRadius.jsonOrThrow(radius, { unrecognizedObjectKeys: "strip" })
                     : undefined,
             allow_stale: allowStale,
+            order_id: orderId,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -2774,16 +3811,10 @@ export class LabTestsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
                 case 404:
-                    throw new Junction.NotFoundError(
-                        serializers.NotFoundErrorBody.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
+                    throw new Junction.NotFoundError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
@@ -3337,7 +4368,112 @@ export class LabTestsClient {
     }
 
     /**
-     * GET collection instructions for an order
+     * List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+     *
+     * @param {Junction.GetOrderCommunicationsLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.getOrderCommunications({
+     *         orderId: "order_id",
+     *         channel: "sms",
+     *         limit: 1,
+     *         nextCursor: "next_cursor"
+     *     })
+     */
+    public getOrderCommunications(
+        request: Junction.GetOrderCommunicationsLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.GetOrderCommunicationsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getOrderCommunications(request, requestOptions));
+    }
+
+    private async __getOrderCommunications(
+        request: Junction.GetOrderCommunicationsLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.GetOrderCommunicationsResponse>> {
+        const { orderId, channel, limit, nextCursor } = request;
+        const _queryParams: Record<string, unknown> = {
+            channel:
+                channel !== undefined
+                    ? serializers.OrderCommunicationType.jsonOrThrow(channel, { unrecognizedObjectKeys: "strip" })
+                    : undefined,
+            limit,
+            next_cursor: nextCursor,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/communication`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.GetOrderCommunicationsResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/order/{order_id}/communication",
+        );
+    }
+
+    /**
+     * @deprecated
+     *
+     * GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
      *
      * @throws {@link Junction.UnprocessableEntityError}
      */
@@ -3410,7 +4546,99 @@ export class LabTestsClient {
     }
 
     /**
-     * GET requisition pdf for an order
+     * Create a short-lived download URL for an order's collection instructions PDF.
+     *
+     * @param {Junction.CreateOrderCollectionInstructionUrlLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.createOrderCollectionInstructionUrl({
+     *         orderId: "order_id"
+     *     })
+     */
+    public createOrderCollectionInstructionUrl(
+        request: Junction.CreateOrderCollectionInstructionUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__createOrderCollectionInstructionUrl(request, requestOptions),
+        );
+    }
+
+    private async __createOrderCollectionInstructionUrl(
+        request: Junction.CreateOrderCollectionInstructionUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { orderId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/create_collection_instruction_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/order/{order_id}/create_collection_instruction_url",
+        );
+    }
+
+    /**
+     * @deprecated
+     *
+     * GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
      *
      * @throws {@link Junction.UnprocessableEntityError}
      */
@@ -3483,7 +4711,97 @@ export class LabTestsClient {
     }
 
     /**
-     * GET ABN pdf for an order
+     * Create a short-lived download URL for an order's requisition PDF.
+     *
+     * @param {Junction.CreateOrderRequisitionUrlLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.createOrderRequisitionUrl({
+     *         orderId: "order_id"
+     *     })
+     */
+    public createOrderRequisitionUrl(
+        request: Junction.CreateOrderRequisitionUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createOrderRequisitionUrl(request, requestOptions));
+    }
+
+    private async __createOrderRequisitionUrl(
+        request: Junction.CreateOrderRequisitionUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { orderId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/create_requisition_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/order/{order_id}/create_requisition_url",
+        );
+    }
+
+    /**
+     * @deprecated
+     *
+     * GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
      *
      * @throws {@link Junction.UnprocessableEntityError}
      */
@@ -3548,6 +4866,94 @@ export class LabTestsClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v3/order/{order_id}/abn_pdf");
+    }
+
+    /**
+     * Create a short-lived download URL for an order's ABN PDF.
+     *
+     * @param {Junction.CreateOrderAbnUrlLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.createOrderAbnUrl({
+     *         orderId: "order_id"
+     *     })
+     */
+    public createOrderAbnUrl(
+        request: Junction.CreateOrderAbnUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createOrderAbnUrl(request, requestOptions));
+    }
+
+    private async __createOrderAbnUrl(
+        request: Junction.CreateOrderAbnUrlLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { orderId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order/${core.url.encodePathParam(orderId)}/create_abn_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/order/{order_id}/create_abn_url",
+        );
     }
 
     /**
@@ -4033,7 +5439,9 @@ export class LabTestsClient {
      * @param {Junction.SimulateOrderProcessLabTestsRequest} request
      * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Junction.BadRequestError}
      * @throws {@link Junction.UnprocessableEntityError}
+     * @throws {@link Junction.ServiceUnavailableError}
      *
      * @example
      *     await client.labTests.simulateOrderProcess({
@@ -4102,6 +5510,8 @@ export class LabTestsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Junction.BadRequestError(_response.error.body, _response.rawResponse);
                 case 422:
                     throw new Junction.UnprocessableEntityError(
                         serializers.HttpValidationError.parseOrThrow(_response.error.body, {
@@ -4112,6 +5522,8 @@ export class LabTestsClient {
                         }),
                         _response.rawResponse,
                     );
+                case 503:
+                    throw new Junction.ServiceUnavailableError(_response.error.body, _response.rawResponse);
                 default:
                     throw new errors.JunctionError({
                         statusCode: _response.error.statusCode,
@@ -4211,6 +5623,101 @@ export class LabTestsClient {
             _response.rawResponse,
             "PATCH",
             "/v3/order/{order_id}/draw_completed",
+        );
+    }
+
+    /**
+     * @param {Junction.ListUnmatchedResultPhysiciansLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.listUnmatchedResultPhysicians({
+     *         limit: 1,
+     *         nextCursor: "next_cursor"
+     *     })
+     */
+    public listUnmatchedResultPhysicians(
+        request: Junction.ListUnmatchedResultPhysiciansLabTestsRequest = {},
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.ListUnmatchedResultPhysiciansResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listUnmatchedResultPhysicians(request, requestOptions));
+    }
+
+    private async __listUnmatchedResultPhysicians(
+        request: Junction.ListUnmatchedResultPhysiciansLabTestsRequest = {},
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.ListUnmatchedResultPhysiciansResponse>> {
+        const { limit, nextCursor } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+            next_cursor: nextCursor,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                "v3/unmatched_result_physician",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ListUnmatchedResultPhysiciansResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/unmatched_result_physician",
         );
     }
 
@@ -4470,7 +5977,10 @@ export class LabTestsClient {
      *         status: "pending_customer_review",
      *         createdAtStart: "created_at_start",
      *         createdAtEnd: "created_at_end",
-     *         searchInput: "search_input"
+     *         searchInput: "search_input",
+     *         criticalOnly: true,
+     *         physicianNpi: "physician_npi",
+     *         labAccountId: "lab_account_id"
      *     })
      */
     public listUnmatchedResults(
@@ -4484,7 +5994,19 @@ export class LabTestsClient {
         request: Junction.ListUnmatchedResultsLabTestsRequest = {},
         requestOptions?: LabTestsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Junction.ListUnmatchedResultResponse>> {
-        const { limit, nextCursor, decisionCode, labSlug, status, createdAtStart, createdAtEnd, searchInput } = request;
+        const {
+            limit,
+            nextCursor,
+            decisionCode,
+            labSlug,
+            status,
+            createdAtStart,
+            createdAtEnd,
+            searchInput,
+            criticalOnly,
+            physicianNpi,
+            labAccountId,
+        } = request;
         const _queryParams: Record<string, unknown> = {
             limit,
             next_cursor: nextCursor,
@@ -4500,6 +6022,9 @@ export class LabTestsClient {
             created_at_start: createdAtStart,
             created_at_end: createdAtEnd,
             search_input: searchInput,
+            critical_only: criticalOnly,
+            physician_npi: physicianNpi,
+            lab_account_id: labAccountId,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -4577,14 +6102,14 @@ export class LabTestsClient {
     public getUnmatchedResult(
         request: Junction.GetUnmatchedResultLabTestsRequest,
         requestOptions?: LabTestsClient.RequestOptions,
-    ): core.HttpResponsePromise<Junction.GetUnmatchedResultResponse> {
+    ): core.HttpResponsePromise<Junction.UnmatchedResult> {
         return core.HttpResponsePromise.fromPromise(this.__getUnmatchedResult(request, requestOptions));
     }
 
     private async __getUnmatchedResult(
         request: Junction.GetUnmatchedResultLabTestsRequest,
         requestOptions?: LabTestsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Junction.GetUnmatchedResultResponse>> {
+    ): Promise<core.WithRawResponse<Junction.UnmatchedResult>> {
         const { rawResultId } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -4610,7 +6135,7 @@ export class LabTestsClient {
         });
         if (_response.ok) {
             return {
-                data: serializers.GetUnmatchedResultResponse.parseOrThrow(_response.body, {
+                data: serializers.UnmatchedResult.parseOrThrow(_response.body, {
                     unrecognizedObjectKeys: "passthrough",
                     allowUnrecognizedUnionMembers: true,
                     allowUnrecognizedEnumValues: true,
@@ -4831,6 +6356,194 @@ export class LabTestsClient {
             _response.rawResponse,
             "POST",
             "/v3/unmatched_result/{raw_result_id}/resolve",
+        );
+    }
+
+    /**
+     * @param {Junction.ListUnmatchedResultUpdatesLabTestsRequest} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.listUnmatchedResultUpdates({
+     *         rawResultId: "raw_result_id",
+     *         limit: 1,
+     *         nextCursor: "next_cursor"
+     *     })
+     */
+    public listUnmatchedResultUpdates(
+        request: Junction.ListUnmatchedResultUpdatesLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.ListUnmatchedResultUpdatesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listUnmatchedResultUpdates(request, requestOptions));
+    }
+
+    private async __listUnmatchedResultUpdates(
+        request: Junction.ListUnmatchedResultUpdatesLabTestsRequest,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.ListUnmatchedResultUpdatesResponse>> {
+        const { rawResultId, limit, nextCursor } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+            next_cursor: nextCursor,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/unmatched_result/${core.url.encodePathParam(rawResultId)}/update`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.ListUnmatchedResultUpdatesResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v3/unmatched_result/{raw_result_id}/update",
+        );
+    }
+
+    /**
+     * @param {Junction.CreateUnmatchedResultUpdateBody} request
+     * @param {LabTestsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.labTests.createUnmatchedResultUpdate({
+     *         rawResultId: "raw_result_id"
+     *     })
+     */
+    public createUnmatchedResultUpdate(
+        request: Junction.CreateUnmatchedResultUpdateBody,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.UnmatchedResult> {
+        return core.HttpResponsePromise.fromPromise(this.__createUnmatchedResultUpdate(request, requestOptions));
+    }
+
+    private async __createUnmatchedResultUpdate(
+        request: Junction.CreateUnmatchedResultUpdateBody,
+        requestOptions?: LabTestsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.UnmatchedResult>> {
+        const { rawResultId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/unmatched_result/${core.url.encodePathParam(rawResultId)}/update`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(
+                serializers.CreateUnmatchedResultUpdateBody.jsonOrThrow(_body, { unrecognizedObjectKeys: "strip" }),
+                requestOptions?.additionalBodyParameters,
+            ),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.UnmatchedResult.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/unmatched_result/{raw_result_id}/update",
         );
     }
 

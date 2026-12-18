@@ -11,7 +11,7 @@ describe("CheckoutClient", () => {
         const rawRequestBody = {
             quote_id: "quote_id",
             user_id: "user_id",
-            payment: { channel: "stripe", method: "checkout_session" },
+            payment: { channel: "stripe", flow: "hosted_checkout" },
             patient_details: {
                 first_name: "first_name",
                 last_name: "last_name",
@@ -26,13 +26,12 @@ describe("CheckoutClient", () => {
             checkout_session_id: "checkout_session_id",
             status: "unpaid",
             pay_before: "2021-01-01T00:00:00Z",
-            payment_resource_id: "payment_resource_id",
             order_id: "order_id",
             order_transaction_id: "order_transaction_id",
             appointment_hold_status: "pending",
             appointment_id: "appointment_id",
-            payment_resource_url: "payment_resource_url",
-            payment_resource_client_secret: "payment_resource_client_secret",
+            spt_redemption: { status: "unsubmitted", eligible: true },
+            payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
         };
 
         server
@@ -49,7 +48,7 @@ describe("CheckoutClient", () => {
             userId: "user_id",
             payment: {
                 channel: "stripe",
-                method: "checkout_session",
+                flow: "hosted_checkout",
             },
             patientDetails: {
                 firstName: "first_name",
@@ -71,13 +70,18 @@ describe("CheckoutClient", () => {
             checkoutSessionId: "checkout_session_id",
             status: "unpaid",
             payBefore: new Date("2021-01-01T00:00:00.000Z"),
-            paymentResourceId: "payment_resource_id",
             orderId: "order_id",
             orderTransactionId: "order_transaction_id",
             appointmentHoldStatus: "pending",
             appointmentId: "appointment_id",
-            paymentResourceUrl: "payment_resource_url",
-            paymentResourceClientSecret: "payment_resource_client_secret",
+            sptRedemption: {
+                status: "unsubmitted",
+                eligible: true,
+            },
+            payment: {
+                flow: "hosted_checkout",
+                checkoutUrl: "checkout_url",
+            },
         });
     });
 
@@ -87,7 +91,7 @@ describe("CheckoutClient", () => {
         const rawRequestBody = {
             quote_id: "quote_id",
             user_id: "user_id",
-            payment: { channel: "stripe", method: "checkout_session" },
+            payment: { channel: "stripe", flow: "hosted_checkout" },
             patient_details: {
                 first_name: "x",
                 last_name: "x",
@@ -115,7 +119,7 @@ describe("CheckoutClient", () => {
                 userId: "user_id",
                 payment: {
                     channel: "stripe",
-                    method: "checkout_session",
+                    flow: "hosted_checkout",
                 },
                 patientDetails: {
                     firstName: "x",
@@ -144,13 +148,12 @@ describe("CheckoutClient", () => {
             checkout_session_id: "checkout_session_id",
             status: "unpaid",
             pay_before: "2021-01-01T00:00:00Z",
-            payment_resource_id: "payment_resource_id",
             order_id: "order_id",
             order_transaction_id: "order_transaction_id",
             appointment_hold_status: "pending",
             appointment_id: "appointment_id",
-            payment_resource_url: "payment_resource_url",
-            payment_resource_client_secret: "payment_resource_client_secret",
+            spt_redemption: { status: "unsubmitted", eligible: true },
+            payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
         };
 
         server
@@ -163,18 +166,24 @@ describe("CheckoutClient", () => {
 
         const response = await client.checkout.getCheckoutSession({
             checkoutSessionId: "checkout_session_id",
+            includePayment: true,
         });
         expect(response).toEqual({
             checkoutSessionId: "checkout_session_id",
             status: "unpaid",
             payBefore: new Date("2021-01-01T00:00:00.000Z"),
-            paymentResourceId: "payment_resource_id",
             orderId: "order_id",
             orderTransactionId: "order_transaction_id",
             appointmentHoldStatus: "pending",
             appointmentId: "appointment_id",
-            paymentResourceUrl: "payment_resource_url",
-            paymentResourceClientSecret: "payment_resource_client_secret",
+            sptRedemption: {
+                status: "unsubmitted",
+                eligible: true,
+            },
+            payment: {
+                flow: "hosted_checkout",
+                checkoutUrl: "checkout_url",
+            },
         });
     });
 
@@ -199,6 +208,50 @@ describe("CheckoutClient", () => {
         }).rejects.toThrow(Junction.UnprocessableEntityError);
     });
 
+    test("create_checkout_session_receipt_url (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { file_url: "file_url", expires_at: "2024-01-15T09:30:00Z" };
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/session/checkout_session_id/create_receipt_url")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.checkout.createCheckoutSessionReceiptUrl({
+            checkoutSessionId: "checkout_session_id",
+        });
+        expect(response).toEqual({
+            fileUrl: "file_url",
+            expiresAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
+    });
+
+    test("create_checkout_session_receipt_url (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/checkout/v1/session/checkout_session_id/create_receipt_url")
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.checkout.createCheckoutSessionReceiptUrl({
+                checkoutSessionId: "checkout_session_id",
+            });
+        }).rejects.toThrow(Junction.UnprocessableEntityError);
+    });
+
     test("confirm_checkout_session (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
@@ -207,13 +260,12 @@ describe("CheckoutClient", () => {
             checkout_session_id: "checkout_session_id",
             status: "unpaid",
             pay_before: "2021-01-01T00:00:00Z",
-            payment_resource_id: "payment_resource_id",
             order_id: "order_id",
             order_transaction_id: "order_transaction_id",
             appointment_hold_status: "pending",
             appointment_id: "appointment_id",
-            payment_resource_url: "payment_resource_url",
-            payment_resource_client_secret: "payment_resource_client_secret",
+            spt_redemption: { status: "unsubmitted", eligible: true },
+            payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
         };
 
         server
@@ -231,13 +283,18 @@ describe("CheckoutClient", () => {
             checkoutSessionId: "checkout_session_id",
             status: "unpaid",
             payBefore: new Date("2021-01-01T00:00:00.000Z"),
-            paymentResourceId: "payment_resource_id",
             orderId: "order_id",
             orderTransactionId: "order_transaction_id",
             appointmentHoldStatus: "pending",
             appointmentId: "appointment_id",
-            paymentResourceUrl: "payment_resource_url",
-            paymentResourceClientSecret: "payment_resource_client_secret",
+            sptRedemption: {
+                status: "unsubmitted",
+                eligible: true,
+            },
+            payment: {
+                flow: "hosted_checkout",
+                checkoutUrl: "checkout_url",
+            },
         });
     });
 
@@ -278,9 +335,13 @@ describe("CheckoutClient", () => {
                 lab_test_ids: ["lab_test_ids"],
                 add_on: { marker_ids: [1], provider_ids: ["provider_ids"] },
                 lab_account_id: "lab_account_id",
+                parameters: { fasting: "fasting_not_required" },
             },
             walk_in_collection_networks: ["quest"],
-            line_items: [{ code: "lab_test_fee", amount_minor: 1, currency: "USD" }],
+            line_items: [
+                { code: "order", amount_minor: 1, currency: "USD", payee: { type: "junction", name: "name" } },
+            ],
+            payout_tier: "instant",
         };
 
         server
@@ -313,15 +374,23 @@ describe("CheckoutClient", () => {
                     providerIds: ["provider_ids"],
                 },
                 labAccountId: "lab_account_id",
+                parameters: {
+                    fasting: "fasting_not_required",
+                },
             },
             walkInCollectionNetworks: ["quest"],
             lineItems: [
                 {
-                    code: "lab_test_fee",
+                    code: "order",
                     amountMinor: 1,
                     currency: "USD",
+                    payee: {
+                        type: "junction",
+                        name: "name",
+                    },
                 },
             ],
+            payoutTier: "instant",
         });
     });
 
@@ -366,9 +435,13 @@ describe("CheckoutClient", () => {
                 lab_test_ids: ["lab_test_ids"],
                 add_on: { marker_ids: [1], provider_ids: ["provider_ids"] },
                 lab_account_id: "lab_account_id",
+                parameters: { fasting: "fasting_not_required" },
             },
             walk_in_collection_networks: ["quest"],
-            line_items: [{ code: "lab_test_fee", amount_minor: 1, currency: "USD" }],
+            line_items: [
+                { code: "order", amount_minor: 1, currency: "USD", payee: { type: "junction", name: "name" } },
+            ],
+            payout_tier: "instant",
         };
 
         server
@@ -398,15 +471,23 @@ describe("CheckoutClient", () => {
                     providerIds: ["provider_ids"],
                 },
                 labAccountId: "lab_account_id",
+                parameters: {
+                    fasting: "fasting_not_required",
+                },
             },
             walkInCollectionNetworks: ["quest"],
             lineItems: [
                 {
-                    code: "lab_test_fee",
+                    code: "order",
                     amountMinor: 1,
                     currency: "USD",
+                    payee: {
+                        type: "junction",
+                        name: "name",
+                    },
                 },
             ],
+            payoutTier: "instant",
         });
     });
 
@@ -448,9 +529,13 @@ describe("CheckoutClient", () => {
                 lab_test_ids: ["lab_test_ids"],
                 add_on: { marker_ids: [1], provider_ids: ["provider_ids"] },
                 lab_account_id: "lab_account_id",
+                parameters: { fasting: "fasting_not_required" },
             },
             walk_in_collection_networks: ["quest"],
-            line_items: [{ code: "lab_test_fee", amount_minor: 1, currency: "USD" }],
+            line_items: [
+                { code: "order", amount_minor: 1, currency: "USD", payee: { type: "junction", name: "name" } },
+            ],
+            payout_tier: "instant",
         };
 
         server
@@ -479,15 +564,23 @@ describe("CheckoutClient", () => {
                     providerIds: ["provider_ids"],
                 },
                 labAccountId: "lab_account_id",
+                parameters: {
+                    fasting: "fasting_not_required",
+                },
             },
             walkInCollectionNetworks: ["quest"],
             lineItems: [
                 {
-                    code: "lab_test_fee",
+                    code: "order",
                     amountMinor: 1,
                     currency: "USD",
+                    payee: {
+                        type: "junction",
+                        name: "name",
+                    },
                 },
             ],
+            payoutTier: "instant",
         });
     });
 

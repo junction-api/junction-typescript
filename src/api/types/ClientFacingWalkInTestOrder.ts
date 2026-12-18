@@ -6,7 +6,7 @@
  * To be used as part of a ClientFacingOrder.
  */
 export interface ClientFacingWalkInTestOrder {
-    /** The Vital walk-in test Order ID */
+    /** The Junction walk-in test Order ID */
     id: string;
     createdAt: Date;
     updatedAt: Date;

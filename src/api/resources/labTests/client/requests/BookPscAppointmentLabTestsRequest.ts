@@ -14,7 +14,7 @@ import type * as Junction from "../../../../index.js";
 export interface BookPscAppointmentLabTestsRequest {
     /** Your Order ID. */
     orderId: string;
-    /** [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment. */
+    /** Idempotency key for booking a PSC appointment. */
     idempotencyKey?: string | null;
     /** If `no-cache`, applies idempotency only to successful outcomes. */
     idempotencyError?: "no-cache" | null;

@@ -9,13 +9,28 @@ export interface ClientFacingMarker {
     description?: string | null;
     labId?: number | null;
     providerId?: string | null;
+    requiredLabAccountId?: string | null;
     /** ℹ️ This enum is non-exhaustive. */
     type?: Junction.MarkerType | null;
     unit?: string | null;
     price?: string | null;
     aoe?: Junction.AoE | null;
     aLaCarteEnabled?: boolean;
+    /** Common turnaround time for this marker, in days. Uses the legacy estimate, or `p90_tat_days_past_90_days` when percentile fields are included. Null when unavailable. */
     commonTatDays?: number | null;
+    /** Worst-case turnaround time for this marker, in days. Uses the legacy estimate, or `p95_tat_days_past_90_days` when percentile fields are included. Null when unavailable. */
     worstCaseTatDays?: number | null;
+    /** 50th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable. */
+    p50TatDaysPast7Days?: number | null;
+    /** 50th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable. */
+    p50TatDaysPast90Days?: number | null;
+    /** 90th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable. */
+    p90TatDaysPast7Days?: number | null;
+    /** 90th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable. */
+    p90TatDaysPast90Days?: number | null;
+    /** 95th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable. */
+    p95TatDaysPast7Days?: number | null;
+    /** 95th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable. */
+    p95TatDaysPast90Days?: number | null;
     isOrderable?: boolean | null;
 }

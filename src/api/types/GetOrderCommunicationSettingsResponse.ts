@@ -3,4 +3,5 @@
 export interface GetOrderCommunicationSettingsResponse {
     orderId: string;
     smsEnabled: boolean;
+    smsRemindersEnabled: boolean;
 }

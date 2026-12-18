@@ -4,6 +4,8 @@ import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { PricingModifierComponentPricingConditions } from "./PricingModifierComponentPricingConditions.js";
+import { VolumeAssumption } from "./VolumeAssumption.js";
+import { VolumePricingTier } from "./VolumePricingTier.js";
 
 export const SpecifiedPricingComponentPricingConditions: core.serialization.ObjectSchema<
     serializers.SpecifiedPricingComponentPricingConditions.Raw,
@@ -11,11 +13,18 @@ export const SpecifiedPricingComponentPricingConditions: core.serialization.Obje
 > = core.serialization.object({
     baseAmountMinor: core.serialization.property("base_amount_minor", core.serialization.number()),
     modifiers: core.serialization.list(PricingModifierComponentPricingConditions).optionalNullable(),
+    volumeAssumption: core.serialization.property("volume_assumption", VolumeAssumption.optionalNullable()),
+    volumePricing: core.serialization.property(
+        "volume_pricing",
+        core.serialization.list(VolumePricingTier).optionalNullable(),
+    ),
 });
 
 export declare namespace SpecifiedPricingComponentPricingConditions {
     export interface Raw {
         base_amount_minor: number;
         modifiers?: (PricingModifierComponentPricingConditions.Raw[] | null | undefined) | null;
+        volume_assumption?: (VolumeAssumption.Raw | null | undefined) | null;
+        volume_pricing?: (VolumePricingTier.Raw[] | null | undefined) | null;
     }
 }

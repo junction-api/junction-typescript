@@ -3,6 +3,8 @@
 import type * as Junction from "../index.js";
 
 export interface SingleHistoricalPullStatistics {
+    completedRangeStart?: string | null;
+    completedRangeEnd?: string | null;
     /** ℹ️ This enum is non-exhaustive. */
     status: Junction.HistoricalPullStatus;
     rangeStart?: Date | null;
