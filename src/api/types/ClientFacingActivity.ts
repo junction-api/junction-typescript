@@ -4,7 +4,7 @@ import type * as Junction from "../index.js";
 
 export interface ClientFacingActivity {
     id: string;
-    /** User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api. */
+    /** User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API. */
     userId: string;
     /** Date of the specified record, formatted as ISO8601 datetime string in UTC 00:00. Deprecated in favour of calendar_date. */
     date: Date;

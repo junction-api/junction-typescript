@@ -7,6 +7,7 @@ import { Billing } from "../../../../types/Billing.js";
 import { LabTestCollectionMethod } from "../../../../types/LabTestCollectionMethod.js";
 import { OrderSetRequest } from "../../../../types/OrderSetRequest.js";
 import { PatientAddress } from "../../../../types/PatientAddress.js";
+import { PatientCommunicationOverride } from "../../../../types/PatientCommunicationOverride.js";
 import { PatientDetailsWithValidation } from "../../../../types/PatientDetailsWithValidation.js";
 import { PhysicianCreateRequest } from "../../../../types/PhysicianCreateRequest.js";
 
@@ -21,6 +22,10 @@ export const ImportOrderBody: core.serialization.Schema<serializers.ImportOrderB
         patientAddress: core.serialization.property("patient_address", PatientAddress),
         sampleId: core.serialization.property("sample_id", core.serialization.string()),
         labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
+        patientCommunicationOverride: core.serialization.property(
+            "patient_communication_override",
+            PatientCommunicationOverride.optionalNullable(),
+        ),
     });
 
 export declare namespace ImportOrderBody {
@@ -34,5 +39,6 @@ export declare namespace ImportOrderBody {
         patient_address: PatientAddress.Raw;
         sample_id: string;
         lab_account_id?: (string | null | undefined) | null;
+        patient_communication_override?: (PatientCommunicationOverride.Raw | null | undefined) | null;
     }
 }

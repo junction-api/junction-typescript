@@ -8,7 +8,9 @@ import type * as Junction from "../../../../index.js";
  *         labTestLimit: 1,
  *         nextCursor: "next_cursor",
  *         includePricing: true,
+ *         pricing: "platform",
  *         labAccountId: "lab_account_id",
+ *         visibility: "team",
  *         generationMethod: "auto",
  *         labSlug: "lab_slug",
  *         collectionMethod: "testkit",
@@ -25,9 +27,11 @@ export interface GetPaginatedLabTestsRequest {
     /** The cursor for fetching the next page, or `null` to fetch the first page. */
     nextCursor?: string | null;
     includePricing?: boolean | null;
+    pricing?: "platform" | null;
     /** The lab account ID. This lab account is used to determine the availability of markers and lab tests. */
     labAccountId?: string | null;
-    /** Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned. */
+    visibility?: Junction.GetPaginatedLabTestsRequestVisibility | null;
+    /** Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned. */
     generationMethod?: Junction.LabTestGenerationMethodFilter | null;
     /** Filter by the slug of the lab for these lab tests. */
     labSlug?: string | null;

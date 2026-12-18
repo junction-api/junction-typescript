@@ -9,7 +9,7 @@ import type * as Junction from "../../../../index.js";
  *         userId: "user_id",
  *         payment: {
  *             channel: "stripe",
- *             method: "checkout_session"
+ *             flow: "hosted_checkout"
  *         },
  *         patientDetails: {
  *             firstName: "first_name",
@@ -35,4 +35,5 @@ export interface CreateCheckoutSessionBody {
     payment: Junction.CheckoutSessionPayment;
     patientDetails: Junction.PatientDetailsWithValidation;
     patientAddress: Junction.PatientAddressWithValidation;
+    appointment?: Junction.CheckoutSessionAppointment | null;
 }

@@ -3,6 +3,7 @@
 import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { LabTestPanelPricingComponentsItem } from "./LabTestPanelPricingComponentsItem.js";
 import { LabTestPanelPricingMarkerBreakdownValue } from "./LabTestPanelPricingMarkerBreakdownValue.js";
 import { LabTestPanelPricingPricing } from "./LabTestPanelPricingPricing.js";
 
@@ -17,6 +18,7 @@ export const LabTestPanelPricing: core.serialization.ObjectSchema<
             .record(core.serialization.string(), LabTestPanelPricingMarkerBreakdownValue.nullable())
             .optionalNullable(),
     ),
+    components: core.serialization.list(LabTestPanelPricingComponentsItem).optionalNullable(),
 });
 
 export declare namespace LabTestPanelPricing {
@@ -29,5 +31,6 @@ export declare namespace LabTestPanelPricing {
                   | undefined
               )
             | null;
+        components?: (LabTestPanelPricingComponentsItem.Raw[] | null | undefined) | null;
     }
 }

@@ -5,9 +5,9 @@ import type * as Junction from "../index.js";
 export interface PhysicianCreateRequest {
     firstName: string;
     lastName: string;
-    email?: string | null;
     npi: string;
     licensedStates?: string[];
+    email?: string | null;
     /** An image of the physician signature for health insurance billing */
     signatureImage?: Junction.PhysicianCreateRequestSignatureImage | null;
 }

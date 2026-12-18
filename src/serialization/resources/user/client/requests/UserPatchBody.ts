@@ -3,6 +3,7 @@
 import type * as Junction from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
+import { PreferredLanguage } from "../../../../types/PreferredLanguage.js";
 
 export const UserPatchBody: core.serialization.Schema<
     serializers.UserPatchBody.Raw,
@@ -16,6 +17,7 @@ export const UserPatchBody: core.serialization.Schema<
     ingestionStart: core.serialization.property("ingestion_start", core.serialization.string().optionalNullable()),
     ingestionEnd: core.serialization.property("ingestion_end", core.serialization.string().optionalNullable()),
     clientUserId: core.serialization.property("client_user_id", core.serialization.string().optionalNullable()),
+    preferredLanguage: core.serialization.property("preferred_language", PreferredLanguage.optionalNullable()),
 });
 
 export declare namespace UserPatchBody {
@@ -25,5 +27,6 @@ export declare namespace UserPatchBody {
         ingestion_start?: (string | null | undefined) | null;
         ingestion_end?: (string | null | undefined) | null;
         client_user_id?: (string | null | undefined) | null;
+        preferred_language?: (PreferredLanguage.Raw | null | undefined) | null;
     }
 }

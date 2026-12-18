@@ -3,9 +3,11 @@
 /**
  * @example
  *     {
- *         checkoutSessionId: "checkout_session_id"
+ *         checkoutSessionId: "checkout_session_id",
+ *         includePayment: true
  *     }
  */
 export interface GetCheckoutSessionCheckoutRequest {
     checkoutSessionId: string;
+    includePayment?: boolean | null;
 }

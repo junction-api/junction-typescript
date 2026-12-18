@@ -4,7 +4,9 @@ import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { CheckoutAppointmentHoldStatus } from "./CheckoutAppointmentHoldStatus.js";
+import { CheckoutSessionPaymentHandoff } from "./CheckoutSessionPaymentHandoff.js";
 import { CheckoutSessionStatus } from "./CheckoutSessionStatus.js";
+import { CheckoutSptRedemption } from "./CheckoutSptRedemption.js";
 
 export const CheckoutSession: core.serialization.ObjectSchema<
     serializers.CheckoutSession.Raw,
@@ -13,10 +15,6 @@ export const CheckoutSession: core.serialization.ObjectSchema<
     checkoutSessionId: core.serialization.property("checkout_session_id", core.serialization.string()),
     status: CheckoutSessionStatus,
     payBefore: core.serialization.property("pay_before", core.serialization.date()),
-    paymentResourceId: core.serialization.property(
-        "payment_resource_id",
-        core.serialization.string().optionalNullable(),
-    ),
     orderId: core.serialization.property("order_id", core.serialization.string().optionalNullable()),
     orderTransactionId: core.serialization.property(
         "order_transaction_id",
@@ -27,14 +25,8 @@ export const CheckoutSession: core.serialization.ObjectSchema<
         CheckoutAppointmentHoldStatus.optionalNullable(),
     ),
     appointmentId: core.serialization.property("appointment_id", core.serialization.string().optionalNullable()),
-    paymentResourceUrl: core.serialization.property(
-        "payment_resource_url",
-        core.serialization.string().optionalNullable(),
-    ),
-    paymentResourceClientSecret: core.serialization.property(
-        "payment_resource_client_secret",
-        core.serialization.string().optionalNullable(),
-    ),
+    sptRedemption: core.serialization.property("spt_redemption", CheckoutSptRedemption.optionalNullable()),
+    payment: CheckoutSessionPaymentHandoff.optionalNullable(),
 });
 
 export declare namespace CheckoutSession {
@@ -42,12 +34,11 @@ export declare namespace CheckoutSession {
         checkout_session_id: string;
         status: CheckoutSessionStatus.Raw;
         pay_before: string;
-        payment_resource_id?: (string | null | undefined) | null;
         order_id?: (string | null | undefined) | null;
         order_transaction_id?: (string | null | undefined) | null;
         appointment_hold_status?: (CheckoutAppointmentHoldStatus.Raw | null | undefined) | null;
         appointment_id?: (string | null | undefined) | null;
-        payment_resource_url?: (string | null | undefined) | null;
-        payment_resource_client_secret?: (string | null | undefined) | null;
+        spt_redemption?: (CheckoutSptRedemption.Raw | null | undefined) | null;
+        payment?: (CheckoutSessionPaymentHandoff.Raw | null | undefined) | null;
     }
 }

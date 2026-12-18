@@ -11,5 +11,6 @@ export interface ClientFacingLab {
     zipcode: string;
     collectionMethods: Junction.LabTestCollectionMethod[];
     sampleTypes: Junction.LabTestSampleType[];
+    supportsStructuredResults?: boolean | null;
     logoUrl?: string | null;
 }

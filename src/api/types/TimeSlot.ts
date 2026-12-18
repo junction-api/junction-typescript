@@ -7,6 +7,7 @@ export interface TimeSlot {
     /** Time is in UTC */
     end: Date;
     expiresAt?: Date | null;
+    /** Returns non-zero value only when customers bring their own at-home phlebotomy provider accounts. Otherwise, refer to the Estimate Order Set Pricing API for draw fees. */
     price: number;
     isPriority: boolean;
     numAppointmentsAvailable: number;

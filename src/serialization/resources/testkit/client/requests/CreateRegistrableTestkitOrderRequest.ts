@@ -3,6 +3,7 @@
 import type * as Junction from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
+import { PatientCommunicationOverride } from "../../../../types/PatientCommunicationOverride.js";
 import { ShippingAddressWithValidation } from "../../../../types/ShippingAddressWithValidation.js";
 
 export const CreateRegistrableTestkitOrderRequest: core.serialization.Schema<
@@ -14,6 +15,10 @@ export const CreateRegistrableTestkitOrderRequest: core.serialization.Schema<
     shippingDetails: core.serialization.property("shipping_details", ShippingAddressWithValidation),
     passthrough: core.serialization.string().optionalNullable(),
     labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
+    patientCommunicationOverride: core.serialization.property(
+        "patient_communication_override",
+        PatientCommunicationOverride.optionalNullable(),
+    ),
 });
 
 export declare namespace CreateRegistrableTestkitOrderRequest {
@@ -23,5 +28,6 @@ export declare namespace CreateRegistrableTestkitOrderRequest {
         shipping_details: ShippingAddressWithValidation.Raw;
         passthrough?: (string | null | undefined) | null;
         lab_account_id?: (string | null | undefined) | null;
+        patient_communication_override?: (PatientCommunicationOverride.Raw | null | undefined) | null;
     }
 }

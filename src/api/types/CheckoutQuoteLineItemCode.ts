@@ -2,7 +2,10 @@
 
 /** ℹ️ This enum is non-exhaustive. */
 export const CheckoutQuoteLineItemCode = {
-    LabTestFee: "lab_test_fee",
-    DrawFee: "draw_fee",
+    Order: "order",
+    Lab: "lab",
+    Phlebotomy: "phlebotomy",
+    Priority: "priority",
+    Physician: "physician",
 } as const;
 export type CheckoutQuoteLineItemCode = (typeof CheckoutQuoteLineItemCode)[keyof typeof CheckoutQuoteLineItemCode];

@@ -17,6 +17,7 @@ export const OAuthProviders = {
     WhoopV2: "whoop_v2",
     MyFitnessPalV2: "my_fitness_pal_v2",
     Ultrahuman: "ultrahuman",
+    MapMyFitness: "map_my_fitness",
     Runkeeper: "runkeeper",
     GoogleHealth: "google_health",
 } as const;

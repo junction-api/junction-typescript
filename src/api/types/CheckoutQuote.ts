@@ -14,4 +14,6 @@ export interface CheckoutQuote {
     orderSet: Junction.OrderSetRequest;
     walkInCollectionNetworks: Junction.WalkInCollectionNetworkSlug[];
     lineItems: Junction.CheckoutQuoteLineItem[];
+    /** ℹ️ This enum is non-exhaustive. */
+    payoutTier?: Junction.PayoutTier | null;
 }

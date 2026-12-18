@@ -3,6 +3,7 @@
 import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { RawResultPatientAddress } from "./RawResultPatientAddress.js";
 
 export const MatchReviewPatient: core.serialization.ObjectSchema<
     serializers.MatchReviewPatient.Raw,
@@ -12,6 +13,9 @@ export const MatchReviewPatient: core.serialization.ObjectSchema<
     lastName: core.serialization.property("last_name", core.serialization.string().optionalNullable()),
     dob: core.serialization.date().optionalNullable(),
     gender: core.serialization.string().optionalNullable(),
+    email: core.serialization.string().optionalNullable(),
+    phoneNumber: core.serialization.property("phone_number", core.serialization.string().optionalNullable()),
+    address: RawResultPatientAddress.optionalNullable(),
 });
 
 export declare namespace MatchReviewPatient {
@@ -20,5 +24,8 @@ export declare namespace MatchReviewPatient {
         last_name?: (string | null | undefined) | null;
         dob?: (string | null | undefined) | null;
         gender?: (string | null | undefined) | null;
+        email?: (string | null | undefined) | null;
+        phone_number?: (string | null | undefined) | null;
+        address?: (RawResultPatientAddress.Raw | null | undefined) | null;
     }
 }

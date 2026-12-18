@@ -16,6 +16,10 @@ export const ClientFacingMarker: core.serialization.ObjectSchema<
     description: core.serialization.string().optionalNullable(),
     labId: core.serialization.property("lab_id", core.serialization.number().optionalNullable()),
     providerId: core.serialization.property("provider_id", core.serialization.string().optionalNullable()),
+    requiredLabAccountId: core.serialization.property(
+        "required_lab_account_id",
+        core.serialization.string().optionalNullable(),
+    ),
     type: MarkerType.optionalNullable(),
     unit: core.serialization.string().optionalNullable(),
     price: core.serialization.string().optionalNullable(),
@@ -24,6 +28,30 @@ export const ClientFacingMarker: core.serialization.ObjectSchema<
     commonTatDays: core.serialization.property("common_tat_days", core.serialization.number().optionalNullable()),
     worstCaseTatDays: core.serialization.property(
         "worst_case_tat_days",
+        core.serialization.number().optionalNullable(),
+    ),
+    p50TatDaysPast7Days: core.serialization.property(
+        "p50_tat_days_past_7_days",
+        core.serialization.number().optionalNullable(),
+    ),
+    p50TatDaysPast90Days: core.serialization.property(
+        "p50_tat_days_past_90_days",
+        core.serialization.number().optionalNullable(),
+    ),
+    p90TatDaysPast7Days: core.serialization.property(
+        "p90_tat_days_past_7_days",
+        core.serialization.number().optionalNullable(),
+    ),
+    p90TatDaysPast90Days: core.serialization.property(
+        "p90_tat_days_past_90_days",
+        core.serialization.number().optionalNullable(),
+    ),
+    p95TatDaysPast7Days: core.serialization.property(
+        "p95_tat_days_past_7_days",
+        core.serialization.number().optionalNullable(),
+    ),
+    p95TatDaysPast90Days: core.serialization.property(
+        "p95_tat_days_past_90_days",
         core.serialization.number().optionalNullable(),
     ),
     isOrderable: core.serialization.property("is_orderable", core.serialization.boolean().optionalNullable()),
@@ -37,6 +65,7 @@ export declare namespace ClientFacingMarker {
         description?: (string | null | undefined) | null;
         lab_id?: (number | null | undefined) | null;
         provider_id?: (string | null | undefined) | null;
+        required_lab_account_id?: (string | null | undefined) | null;
         type?: (MarkerType.Raw | null | undefined) | null;
         unit?: (string | null | undefined) | null;
         price?: (string | null | undefined) | null;
@@ -44,6 +73,12 @@ export declare namespace ClientFacingMarker {
         a_la_carte_enabled?: boolean | null;
         common_tat_days?: (number | null | undefined) | null;
         worst_case_tat_days?: (number | null | undefined) | null;
+        p50_tat_days_past_7_days?: (number | null | undefined) | null;
+        p50_tat_days_past_90_days?: (number | null | undefined) | null;
+        p90_tat_days_past_7_days?: (number | null | undefined) | null;
+        p90_tat_days_past_90_days?: (number | null | undefined) | null;
+        p95_tat_days_past_7_days?: (number | null | undefined) | null;
+        p95_tat_days_past_90_days?: (number | null | undefined) | null;
         is_orderable?: (boolean | null | undefined) | null;
     }
 }

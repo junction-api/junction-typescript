@@ -5,9 +5,13 @@ import type * as Junction from "../index.js";
 export interface CheckoutSessionPayment {
     channel: "stripe";
     /** ℹ️ This enum is non-exhaustive. */
-    method: Junction.CheckoutSessionPaymentMethod;
-    /** Where the hosted checkout page redirects after a successful payment. Required for `checkout_session`, rejected for `payment_intent`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder still resolves to the Stripe session ID. */
+    flow: Junction.CheckoutSessionPaymentFlow;
+    /** Allow Stripe Shared Payment Token (SPT) submission for this PaymentIntent session. Defaults to false and is fixed at creation. SPT is Stripe's credential type: https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens. */
+    allowSpt?: boolean;
+    /** ℹ️ This enum is non-exhaustive. */
+    patientExperience?: Junction.CheckoutPatientExperience | null;
+    /** Where the hosted checkout page redirects after a successful payment. Optional for `hosted_checkout`; omitted URLs keep the patient in Junction. Rejected for native payment flows. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder resolves to the Stripe resource ID. */
     successUrl?: string | null;
-    /** Where the hosted checkout page redirects when the patient cancels. Only accepted for `checkout_session`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder still resolves to the Stripe session ID. */
+    /** Where the hosted checkout page redirects when the patient cancels. Only accepted for `hosted_checkout`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder resolves to the Stripe resource ID. */
     cancelUrl?: string | null;
 }
