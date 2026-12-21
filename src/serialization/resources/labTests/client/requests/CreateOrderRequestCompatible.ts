@@ -10,6 +10,7 @@ import { HealthInsuranceCreateRequest } from "../../../../types/HealthInsuranceC
 import { LabTestCollectionMethod } from "../../../../types/LabTestCollectionMethod.js";
 import { OrderSetRequest } from "../../../../types/OrderSetRequest.js";
 import { PatientAddressWithValidation } from "../../../../types/PatientAddressWithValidation.js";
+import { PatientCommunicationOverride } from "../../../../types/PatientCommunicationOverride.js";
 import { PatientDetailsWithValidation } from "../../../../types/PatientDetailsWithValidation.js";
 import { PhysicianCreateRequest } from "../../../../types/PhysicianCreateRequest.js";
 
@@ -34,6 +35,10 @@ export const CreateOrderRequestCompatible: core.serialization.Schema<
     aoeAnswers: core.serialization.property("aoe_answers", core.serialization.list(AoEAnswer).optionalNullable()),
     passthrough: core.serialization.string().optionalNullable(),
     clinicalNotes: core.serialization.property("clinical_notes", core.serialization.string().optionalNullable()),
+    patientCommunicationOverride: core.serialization.property(
+        "patient_communication_override",
+        PatientCommunicationOverride.optionalNullable(),
+    ),
     labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
     creatorMemberId: core.serialization.property("creator_member_id", core.serialization.string().optionalNullable()),
     patientDetails: core.serialization.property("patient_details", PatientDetailsWithValidation),
@@ -56,6 +61,7 @@ export declare namespace CreateOrderRequestCompatible {
         aoe_answers?: (AoEAnswer.Raw[] | null | undefined) | null;
         passthrough?: (string | null | undefined) | null;
         clinical_notes?: (string | null | undefined) | null;
+        patient_communication_override?: (PatientCommunicationOverride.Raw | null | undefined) | null;
         lab_account_id?: (string | null | undefined) | null;
         creator_member_id?: (string | null | undefined) | null;
         patient_details: PatientDetailsWithValidation.Raw;

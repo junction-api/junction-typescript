@@ -7,4 +7,6 @@ export interface ClientFacingAppointmentEvent {
     /** ℹ️ This enum is non-exhaustive. */
     status: Junction.AppointmentEventStatus;
     data?: Record<string, unknown> | null;
+    /** Why Junction cancelled the appointment. Only set on cancelled events that Junction initiated for a known reason. ℹ️ This enum is non-exhaustive. */
+    cancellationReason?: Junction.AppointmentEventCancellationReason | null;
 }

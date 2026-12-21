@@ -14,6 +14,7 @@ export const ProviderLinkResponseErrorType: core.serialization.Schema<
     "token_consumed",
     "provider_credential_error",
     "provider_password_expired",
+    "provider_subscription_required",
     "provider_api_error",
     "unsupported_region",
     "duplicate_connection",
@@ -30,6 +31,7 @@ export declare namespace ProviderLinkResponseErrorType {
         | "token_consumed"
         | "provider_credential_error"
         | "provider_password_expired"
+        | "provider_subscription_required"
         | "provider_api_error"
         | "unsupported_region"
         | "duplicate_connection"

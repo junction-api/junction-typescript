@@ -44,6 +44,8 @@ export interface CreateOrderRequestCompatible {
     aoeAnswers?: Junction.AoEAnswer[] | null;
     passthrough?: string | null;
     clinicalNotes?: string | null;
+    /** Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation. */
+    patientCommunicationOverride?: Junction.PatientCommunicationOverride | null;
     labAccountId?: string | null;
     creatorMemberId?: string | null;
     patientDetails: Junction.PatientDetailsWithValidation;

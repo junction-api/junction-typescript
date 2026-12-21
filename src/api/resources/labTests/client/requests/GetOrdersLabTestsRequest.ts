@@ -21,6 +21,9 @@ import type * as Junction from "../../../../index.js";
  *         patientName: "patient_name",
  *         shippingRecipientName: "shipping_recipient_name",
  *         orderIds: ["order_ids"],
+ *         labIds: [1],
+ *         labAccountId: "lab_account_id",
+ *         labTestIds: ["lab_test_ids"],
  *         orderTransactionId: "order_transaction_id",
  *         page: 1,
  *         size: 1
@@ -59,6 +62,12 @@ export interface GetOrdersLabTestsRequest {
     shippingRecipientName?: string | null;
     /** Filter by order ids. */
     orderIds?: (string | null) | (string | null)[];
+    /** Filter by lab partner IDs. */
+    labIds?: (number | null) | (number | null)[];
+    /** Filter by lab account ID. */
+    labAccountId?: string | null;
+    /** Filter by lab test IDs. */
+    labTestIds?: (string | null) | (string | null)[];
     /** Filter by order transaction ID */
     orderTransactionId?: string | null;
     page?: number | null;

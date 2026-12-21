@@ -15,6 +15,8 @@ export interface ClientFacingLabAccount {
     accountName?: string | null;
     defaultClinicalNotes?: string | null;
     businessUnits?: string[] | null;
+    /** ℹ️ This enum is non-exhaustive. */
+    owner: Junction.LabAccountOwner;
     allowedBilling: Record<string, Junction.UsState[]>;
     teamIdAllowlist: string[];
 }

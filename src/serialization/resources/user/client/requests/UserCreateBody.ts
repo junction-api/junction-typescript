@@ -3,6 +3,7 @@
 import type * as Junction from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
+import { PreferredLanguage } from "../../../../types/PreferredLanguage.js";
 
 export const UserCreateBody: core.serialization.Schema<serializers.UserCreateBody.Raw, Junction.UserCreateBody> =
     core.serialization.object({
@@ -17,6 +18,7 @@ export const UserCreateBody: core.serialization.Schema<serializers.UserCreateBod
         ),
         ingestionStart: core.serialization.property("ingestion_start", core.serialization.string().optionalNullable()),
         ingestionEnd: core.serialization.property("ingestion_end", core.serialization.string().optionalNullable()),
+        preferredLanguage: core.serialization.property("preferred_language", PreferredLanguage.optionalNullable()),
     });
 
 export declare namespace UserCreateBody {
@@ -26,5 +28,6 @@ export declare namespace UserCreateBody {
         fallback_birth_date?: (string | null | undefined) | null;
         ingestion_start?: (string | null | undefined) | null;
         ingestion_end?: (string | null | undefined) | null;
+        preferred_language?: (PreferredLanguage.Raw | null | undefined) | null;
     }
 }

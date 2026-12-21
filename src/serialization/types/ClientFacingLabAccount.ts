@@ -4,6 +4,7 @@ import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { LabAccountDelegatedFlow } from "./LabAccountDelegatedFlow.js";
+import { LabAccountOwner } from "./LabAccountOwner.js";
 import { LabAccountStatus } from "./LabAccountStatus.js";
 import { Labs } from "./Labs.js";
 import { UsState } from "./UsState.js";
@@ -27,6 +28,7 @@ export const ClientFacingLabAccount: core.serialization.ObjectSchema<
         "business_units",
         core.serialization.list(core.serialization.string()).optionalNullable(),
     ),
+    owner: LabAccountOwner,
     allowedBilling: core.serialization.property(
         "allowed_billing",
         core.serialization.record(core.serialization.string(), core.serialization.list(UsState)),
@@ -48,6 +50,7 @@ export declare namespace ClientFacingLabAccount {
         account_name?: (string | null | undefined) | null;
         default_clinical_notes?: (string | null | undefined) | null;
         business_units?: (string[] | null | undefined) | null;
+        owner: LabAccountOwner.Raw;
         allowed_billing: Record<string, UsState.Raw[]>;
         team_id_allowlist: string[];
     }

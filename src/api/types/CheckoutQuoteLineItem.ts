@@ -7,4 +7,5 @@ export interface CheckoutQuoteLineItem {
     code: Junction.CheckoutQuoteLineItemCode;
     amountMinor: number;
     currency: "USD";
+    payee?: Junction.CheckoutQuoteLinePayee | null;
 }

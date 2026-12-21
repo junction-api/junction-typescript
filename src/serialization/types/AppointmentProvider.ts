@@ -7,8 +7,8 @@ import type * as serializers from "../index.js";
 export const AppointmentProvider: core.serialization.Schema<
     serializers.AppointmentProvider.Raw,
     Junction.AppointmentProvider
-> = core.serialization.enum_(["getlabs", "phlebfinders", "quest", "sonora_quest"]);
+> = core.serialization.enum_(["getlabs", "phlebfinders", "travalab", "quest", "sonora_quest", "labcorp", "moms"]);
 
 export declare namespace AppointmentProvider {
-    export type Raw = "getlabs" | "phlebfinders" | "quest" | "sonora_quest";
+    export type Raw = "getlabs" | "phlebfinders" | "travalab" | "quest" | "sonora_quest" | "labcorp" | "moms";
 }

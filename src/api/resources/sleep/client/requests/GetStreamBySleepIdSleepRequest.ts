@@ -7,6 +7,6 @@
  *     }
  */
 export interface GetStreamBySleepIdSleepRequest {
-    /** The Vital Sleep ID */
+    /** The Junction Sleep ID */
     sleepId: string;
 }

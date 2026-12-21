@@ -15,26 +15,27 @@ describe("UserClient", () => {
                     user_id: "56bd81c9-6219-4000-a775-ae85526eba18",
                     team_id: "56bd81c9-6219-4000-a775-ae85526eba18",
                     client_user_id: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-                    created_on: "2026-09-23T19:18:36Z",
+                    created_on: "2023-02-27T20:31:24Z",
                     connected_sources: [
                         {
                             provider: { name: "Oura", slug: "oura", logo: "https://logo_url.com" },
-                            created_on: "2026-09-23T19:18:36Z",
+                            created_on: "2023-02-27T20:31:24Z",
                             source: { name: "Oura", slug: "oura", logo: "logo_url" },
                         },
                     ],
                     fallback_time_zone: {
                         id: "Europe/London",
                         source_slug: "manual",
-                        updated_at: "2026-09-23T19:18:36Z",
+                        updated_at: "2023-02-28T01:22:38Z",
                     },
                     fallback_birth_date: {
                         value: "1989-09-12",
                         source_slug: "manual",
-                        updated_at: "2026-09-23T19:18:36Z",
+                        updated_at: "2023-02-28T01:22:38Z",
                     },
                     ingestion_start: "ingestion_start",
                     ingestion_end: "ingestion_end",
+                    preferred_language: "en-US",
                 },
             ],
             total: 1,
@@ -54,7 +55,7 @@ describe("UserClient", () => {
                     userId: "56bd81c9-6219-4000-a775-ae85526eba18",
                     teamId: "56bd81c9-6219-4000-a775-ae85526eba18",
                     clientUserId: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-                    createdOn: new Date("2026-09-23T19:18:36.000Z"),
+                    createdOn: new Date("2023-02-27T20:31:24.000Z"),
                     connectedSources: [
                         {
                             provider: {
@@ -62,7 +63,7 @@ describe("UserClient", () => {
                                 slug: "oura",
                                 logo: "https://logo_url.com",
                             },
-                            createdOn: new Date("2026-09-23T19:18:36.000Z"),
+                            createdOn: new Date("2023-02-27T20:31:24.000Z"),
                             source: {
                                 name: "Oura",
                                 slug: "oura",
@@ -73,15 +74,16 @@ describe("UserClient", () => {
                     fallbackTimeZone: {
                         id: "Europe/London",
                         sourceSlug: "manual",
-                        updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                        updatedAt: new Date("2023-02-28T01:22:38.000Z"),
                     },
                     fallbackBirthDate: {
                         value: "1989-09-12",
                         sourceSlug: "manual",
-                        updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                        updatedAt: new Date("2023-02-28T01:22:38.000Z"),
                     },
                     ingestionStart: "ingestion_start",
                     ingestionEnd: "ingestion_end",
+                    preferredLanguage: "en-US",
                 },
             ],
             total: 1,
@@ -111,18 +113,19 @@ describe("UserClient", () => {
             user_id: "56bd81c9-6219-4000-a775-ae85526eba18",
             team_id: "56bd81c9-6219-4000-a775-ae85526eba18",
             client_user_id: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-            created_on: "2026-09-23T19:18:36Z",
+            created_on: "2023-02-27T20:31:24Z",
             connected_sources: [
                 {
                     provider: { name: "Oura", slug: "oura", logo: "https://logo_url.com" },
-                    created_on: "2026-09-23T19:18:36Z",
+                    created_on: "2023-02-27T20:31:24Z",
                     source: { name: "Oura", slug: "oura", logo: "logo_url" },
                 },
             ],
-            fallback_time_zone: { id: "Europe/London", source_slug: "manual", updated_at: "2026-09-23T19:18:36Z" },
-            fallback_birth_date: { value: "1989-09-12", source_slug: "manual", updated_at: "2026-09-23T19:18:36Z" },
+            fallback_time_zone: { id: "Europe/London", source_slug: "manual", updated_at: "2023-02-28T01:22:38Z" },
+            fallback_birth_date: { value: "1989-09-12", source_slug: "manual", updated_at: "2023-02-28T01:22:38Z" },
             ingestion_start: "ingestion_start",
             ingestion_end: "ingestion_end",
+            preferred_language: "en-US",
         };
 
         server
@@ -141,7 +144,7 @@ describe("UserClient", () => {
             userId: "56bd81c9-6219-4000-a775-ae85526eba18",
             teamId: "56bd81c9-6219-4000-a775-ae85526eba18",
             clientUserId: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-            createdOn: new Date("2026-09-23T19:18:36.000Z"),
+            createdOn: new Date("2023-02-27T20:31:24.000Z"),
             connectedSources: [
                 {
                     provider: {
@@ -149,7 +152,7 @@ describe("UserClient", () => {
                         slug: "oura",
                         logo: "https://logo_url.com",
                     },
-                    createdOn: new Date("2026-09-23T19:18:36.000Z"),
+                    createdOn: new Date("2023-02-27T20:31:24.000Z"),
                     source: {
                         name: "Oura",
                         slug: "oura",
@@ -160,15 +163,16 @@ describe("UserClient", () => {
             fallbackTimeZone: {
                 id: "Europe/London",
                 sourceSlug: "manual",
-                updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                updatedAt: new Date("2023-02-28T01:22:38.000Z"),
             },
             fallbackBirthDate: {
                 value: "1989-09-12",
                 sourceSlug: "manual",
-                updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                updatedAt: new Date("2023-02-28T01:22:38.000Z"),
             },
             ingestionStart: "ingestion_start",
             ingestionEnd: "ingestion_end",
+            preferredLanguage: "en-US",
         });
     });
 
@@ -440,6 +444,27 @@ describe("UserClient", () => {
     });
 
     test("get_latest_user_info (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v2/user/user_id/info/latest")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.user.getLatestUserInfo({
+                userId: "user_id",
+            });
+        }).rejects.toThrow(Junction.NotFoundError);
+    });
+
+    test("get_latest_user_info (3)", async () => {
         const server = mockServerPool.createServer();
         const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
 
@@ -935,8 +960,8 @@ describe("UserClient", () => {
         const server = mockServerPool.createServer();
         const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
         const rawRequestBody = {
-            first_name: "first_name",
-            last_name: "last_name",
+            first_name: "x",
+            last_name: "x",
             email: "email",
             phone_number: "phone_number",
             gender: "gender",
@@ -957,8 +982,8 @@ describe("UserClient", () => {
         await expect(async () => {
             return await client.user.upsertUserInfo({
                 userId: "user_id",
-                firstName: "first_name",
-                lastName: "last_name",
+                firstName: "x",
+                lastName: "x",
                 email: "email",
                 phoneNumber: "phone_number",
                 gender: "gender",
@@ -982,18 +1007,19 @@ describe("UserClient", () => {
             user_id: "56bd81c9-6219-4000-a775-ae85526eba18",
             team_id: "56bd81c9-6219-4000-a775-ae85526eba18",
             client_user_id: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-            created_on: "2026-09-23T19:18:36Z",
+            created_on: "2023-02-27T20:31:24Z",
             connected_sources: [
                 {
                     provider: { name: "Oura", slug: "oura", logo: "https://logo_url.com" },
-                    created_on: "2026-09-23T19:18:36Z",
+                    created_on: "2023-02-27T20:31:24Z",
                     source: { name: "Oura", slug: "oura", logo: "logo_url" },
                 },
             ],
-            fallback_time_zone: { id: "Europe/London", source_slug: "manual", updated_at: "2026-09-23T19:18:36Z" },
-            fallback_birth_date: { value: "1989-09-12", source_slug: "manual", updated_at: "2026-09-23T19:18:36Z" },
+            fallback_time_zone: { id: "Europe/London", source_slug: "manual", updated_at: "2023-02-28T01:22:38Z" },
+            fallback_birth_date: { value: "1989-09-12", source_slug: "manual", updated_at: "2023-02-28T01:22:38Z" },
             ingestion_start: "ingestion_start",
             ingestion_end: "ingestion_end",
+            preferred_language: "en-US",
         };
 
         server
@@ -1011,7 +1037,7 @@ describe("UserClient", () => {
             userId: "56bd81c9-6219-4000-a775-ae85526eba18",
             teamId: "56bd81c9-6219-4000-a775-ae85526eba18",
             clientUserId: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-            createdOn: new Date("2026-09-23T19:18:36.000Z"),
+            createdOn: new Date("2023-02-27T20:31:24.000Z"),
             connectedSources: [
                 {
                     provider: {
@@ -1019,7 +1045,7 @@ describe("UserClient", () => {
                         slug: "oura",
                         logo: "https://logo_url.com",
                     },
-                    createdOn: new Date("2026-09-23T19:18:36.000Z"),
+                    createdOn: new Date("2023-02-27T20:31:24.000Z"),
                     source: {
                         name: "Oura",
                         slug: "oura",
@@ -1030,15 +1056,16 @@ describe("UserClient", () => {
             fallbackTimeZone: {
                 id: "Europe/London",
                 sourceSlug: "manual",
-                updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                updatedAt: new Date("2023-02-28T01:22:38.000Z"),
             },
             fallbackBirthDate: {
                 value: "1989-09-12",
                 sourceSlug: "manual",
-                updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                updatedAt: new Date("2023-02-28T01:22:38.000Z"),
             },
             ingestionStart: "ingestion_start",
             ingestionEnd: "ingestion_end",
+            preferredLanguage: "en-US",
         });
     });
 
@@ -1116,18 +1143,19 @@ describe("UserClient", () => {
             user_id: "56bd81c9-6219-4000-a775-ae85526eba18",
             team_id: "56bd81c9-6219-4000-a775-ae85526eba18",
             client_user_id: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-            created_on: "2026-09-23T19:18:36Z",
+            created_on: "2023-02-27T20:31:24Z",
             connected_sources: [
                 {
                     provider: { name: "Oura", slug: "oura", logo: "https://logo_url.com" },
-                    created_on: "2026-09-23T19:18:36Z",
+                    created_on: "2023-02-27T20:31:24Z",
                     source: { name: "Oura", slug: "oura", logo: "logo_url" },
                 },
             ],
-            fallback_time_zone: { id: "Europe/London", source_slug: "manual", updated_at: "2026-09-23T19:18:36Z" },
-            fallback_birth_date: { value: "1989-09-12", source_slug: "manual", updated_at: "2026-09-23T19:18:36Z" },
+            fallback_time_zone: { id: "Europe/London", source_slug: "manual", updated_at: "2023-02-28T01:22:38Z" },
+            fallback_birth_date: { value: "1989-09-12", source_slug: "manual", updated_at: "2023-02-28T01:22:38Z" },
             ingestion_start: "ingestion_start",
             ingestion_end: "ingestion_end",
+            preferred_language: "en-US",
         };
 
         server.mockEndpoint().get("/v2/user/user_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
@@ -1139,7 +1167,7 @@ describe("UserClient", () => {
             userId: "56bd81c9-6219-4000-a775-ae85526eba18",
             teamId: "56bd81c9-6219-4000-a775-ae85526eba18",
             clientUserId: "ZTEwZjNjMjctOTI2ZS00M2Vm",
-            createdOn: new Date("2026-09-23T19:18:36.000Z"),
+            createdOn: new Date("2023-02-27T20:31:24.000Z"),
             connectedSources: [
                 {
                     provider: {
@@ -1147,7 +1175,7 @@ describe("UserClient", () => {
                         slug: "oura",
                         logo: "https://logo_url.com",
                     },
-                    createdOn: new Date("2026-09-23T19:18:36.000Z"),
+                    createdOn: new Date("2023-02-27T20:31:24.000Z"),
                     source: {
                         name: "Oura",
                         slug: "oura",
@@ -1158,15 +1186,16 @@ describe("UserClient", () => {
             fallbackTimeZone: {
                 id: "Europe/London",
                 sourceSlug: "manual",
-                updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                updatedAt: new Date("2023-02-28T01:22:38.000Z"),
             },
             fallbackBirthDate: {
                 value: "1989-09-12",
                 sourceSlug: "manual",
-                updatedAt: new Date("2026-09-23T19:18:36.000Z"),
+                updatedAt: new Date("2023-02-28T01:22:38.000Z"),
             },
             ingestionStart: "ingestion_start",
             ingestionEnd: "ingestion_end",
+            preferredLanguage: "en-US",
         });
     });
 

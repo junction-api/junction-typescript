@@ -26,4 +26,6 @@ export interface CreateRegistrableTestkitOrderRequest {
     shippingDetails: Junction.ShippingAddressWithValidation;
     passthrough?: string | null;
     labAccountId?: string | null;
+    /** Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation. */
+    patientCommunicationOverride?: Junction.PatientCommunicationOverride | null;
 }

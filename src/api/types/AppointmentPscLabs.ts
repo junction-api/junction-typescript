@@ -4,5 +4,6 @@
 export const AppointmentPscLabs = {
     Quest: "quest",
     SonoraQuest: "sonora_quest",
+    Labcorp: "labcorp",
 } as const;
 export type AppointmentPscLabs = (typeof AppointmentPscLabs)[keyof typeof AppointmentPscLabs];

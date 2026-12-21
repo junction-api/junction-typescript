@@ -3,10 +3,9 @@
 import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
-import { CheckoutQuoteLineItem } from "./CheckoutQuoteLineItem.js";
-import { LabTestCollectionMethod } from "./LabTestCollectionMethod.js";
-import { OrderSetRequest } from "./OrderSetRequest.js";
-import { WalkInCollectionNetworkSlug } from "./WalkInCollectionNetworkSlug.js";
+import { CheckoutQuoteOrderSet } from "./CheckoutQuoteOrderSet.js";
+import { CheckoutQuoteVariant } from "./CheckoutQuoteVariant.js";
+import { PayoutTier } from "./PayoutTier.js";
 
 export const CheckoutQuote: core.serialization.ObjectSchema<serializers.CheckoutQuote.Raw, Junction.CheckoutQuote> =
     core.serialization.object({
@@ -14,15 +13,10 @@ export const CheckoutQuote: core.serialization.ObjectSchema<serializers.Checkout
         parentId: core.serialization.property("parent_id", core.serialization.string().optionalNullable()),
         createdAt: core.serialization.property("created_at", core.serialization.date()),
         expiresAt: core.serialization.property("expires_at", core.serialization.date()),
-        modality: LabTestCollectionMethod,
-        priority: core.serialization.boolean(),
-        usState: core.serialization.property("us_state", core.serialization.string()),
-        orderSet: core.serialization.property("order_set", OrderSetRequest),
-        walkInCollectionNetworks: core.serialization.property(
-            "walk_in_collection_networks",
-            core.serialization.list(WalkInCollectionNetworkSlug),
-        ),
-        lineItems: core.serialization.property("line_items", core.serialization.list(CheckoutQuoteLineItem)),
+        orderSet: core.serialization.property("order_set", CheckoutQuoteOrderSet),
+        labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
+        variants: core.serialization.list(CheckoutQuoteVariant),
+        payoutTier: core.serialization.property("payout_tier", PayoutTier.optionalNullable()),
     });
 
 export declare namespace CheckoutQuote {
@@ -31,11 +25,9 @@ export declare namespace CheckoutQuote {
         parent_id?: (string | null | undefined) | null;
         created_at: string;
         expires_at: string;
-        modality: LabTestCollectionMethod.Raw;
-        priority: boolean;
-        us_state: string;
-        order_set: OrderSetRequest.Raw;
-        walk_in_collection_networks: WalkInCollectionNetworkSlug.Raw[];
-        line_items: CheckoutQuoteLineItem.Raw[];
+        order_set: CheckoutQuoteOrderSet.Raw;
+        lab_account_id?: (string | null | undefined) | null;
+        variants: CheckoutQuoteVariant.Raw[];
+        payout_tier?: (PayoutTier.Raw | null | undefined) | null;
     }
 }
