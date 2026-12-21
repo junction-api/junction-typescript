@@ -196,6 +196,10 @@ export class OrderTransactionClient {
     }
 
     /**
+     * @deprecated
+     *
+     * Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+     *
      * @throws {@link Junction.UnprocessableEntityError}
      */
     public getTransactionResultPdf(
@@ -263,6 +267,94 @@ export class OrderTransactionClient {
             _response.rawResponse,
             "GET",
             "/v3/order_transaction/{transaction_id}/result/pdf",
+        );
+    }
+
+    /**
+     * Create a short-lived download URL for the transaction's merged result PDF.
+     *
+     * @param {Junction.CreateTransactionResultUrlOrderTransactionRequest} request
+     * @param {OrderTransactionClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Junction.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.orderTransaction.createTransactionResultUrl({
+     *         transactionId: "transaction_id"
+     *     })
+     */
+    public createTransactionResultUrl(
+        request: Junction.CreateTransactionResultUrlOrderTransactionRequest,
+        requestOptions?: OrderTransactionClient.RequestOptions,
+    ): core.HttpResponsePromise<Junction.CreateFileUrlResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createTransactionResultUrl(request, requestOptions));
+    }
+
+    private async __createTransactionResultUrl(
+        request: Junction.CreateTransactionResultUrlOrderTransactionRequest,
+        requestOptions?: OrderTransactionClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Junction.CreateFileUrlResponse>> {
+        const { transactionId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.JunctionEnvironment.Production,
+                `v3/order_transaction/${core.url.encodePathParam(transactionId)}/create_result_url`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: serializers.CreateFileUrlResponse.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new Junction.UnprocessableEntityError(
+                        serializers.HttpValidationError.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.JunctionError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v3/order_transaction/{transaction_id}/create_result_url",
         );
     }
 }

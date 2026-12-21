@@ -7,4 +7,6 @@ export interface SimulationFlags {
     interpretation?: Junction.Interpretation;
     resultTypes?: Junction.ResultType[] | null;
     hasMissingResults?: boolean | null;
+    /** ℹ️ This enum is non-exhaustive. */
+    dataSource?: Junction.SimulationDataSource;
 }

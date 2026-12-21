@@ -4,7 +4,10 @@
 export const AppointmentProvider = {
     Getlabs: "getlabs",
     Phlebfinders: "phlebfinders",
+    Travalab: "travalab",
     Quest: "quest",
     SonoraQuest: "sonora_quest",
+    Labcorp: "labcorp",
+    Moms: "moms",
 } as const;
 export type AppointmentProvider = (typeof AppointmentProvider)[keyof typeof AppointmentProvider];

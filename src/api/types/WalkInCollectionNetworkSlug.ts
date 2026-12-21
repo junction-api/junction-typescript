@@ -6,6 +6,7 @@ export const WalkInCollectionNetworkSlug = {
     SonoraQuest: "sonora_quest",
     Labcorp: "labcorp",
     Bioreference: "bioreference",
+    Moms: "moms",
 } as const;
 export type WalkInCollectionNetworkSlug =
     (typeof WalkInCollectionNetworkSlug)[keyof typeof WalkInCollectionNetworkSlug];

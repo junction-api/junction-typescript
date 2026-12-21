@@ -4,6 +4,8 @@ import type * as Junction from "../index.js";
 
 export interface AreaInfo {
     zipCode: string;
+    /** State resolved from the ZIP code for billing availability. */
+    state?: string | null;
     phlebotomy: Junction.PhlebotomyAreaInfo;
     centralLabs: Record<string, Junction.PscAreaInfo>;
 }

@@ -4,6 +4,7 @@ import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { DaySlots } from "./DaySlots.js";
+import { LngLat } from "./LngLat.js";
 
 export const AppointmentAvailabilitySlots: core.serialization.ObjectSchema<
     serializers.AppointmentAvailabilitySlots.Raw,
@@ -11,11 +12,13 @@ export const AppointmentAvailabilitySlots: core.serialization.ObjectSchema<
 > = core.serialization.object({
     slots: core.serialization.list(DaySlots),
     timezone: core.serialization.string().optionalNullable(),
+    location: LngLat.optionalNullable(),
 });
 
 export declare namespace AppointmentAvailabilitySlots {
     export interface Raw {
         slots: DaySlots.Raw[];
         timezone?: (string | null | undefined) | null;
+        location?: (LngLat.Raw | null | undefined) | null;
     }
 }

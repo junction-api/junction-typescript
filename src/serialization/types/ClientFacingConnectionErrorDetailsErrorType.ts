@@ -15,6 +15,7 @@ export const ClientFacingConnectionErrorDetailsErrorType: core.serialization.Sch
     "required_scopes_not_granted",
     "provider_credential_error",
     "provider_password_expired",
+    "provider_subscription_required",
     "unknown",
 ]);
 
@@ -27,5 +28,6 @@ export declare namespace ClientFacingConnectionErrorDetailsErrorType {
         | "required_scopes_not_granted"
         | "provider_credential_error"
         | "provider_password_expired"
+        | "provider_subscription_required"
         | "unknown";
 }

@@ -5,6 +5,7 @@ import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { Interpretation } from "./Interpretation.js";
 import { ResultType } from "./ResultType.js";
+import { SimulationDataSource } from "./SimulationDataSource.js";
 
 export const SimulationFlags: core.serialization.ObjectSchema<
     serializers.SimulationFlags.Raw,
@@ -16,6 +17,7 @@ export const SimulationFlags: core.serialization.ObjectSchema<
         "has_missing_results",
         core.serialization.boolean().optionalNullable(),
     ),
+    dataSource: core.serialization.property("data_source", SimulationDataSource.optional()),
 });
 
 export declare namespace SimulationFlags {
@@ -23,5 +25,6 @@ export declare namespace SimulationFlags {
         interpretation?: Interpretation.Raw | null;
         result_types?: (ResultType.Raw[] | null | undefined) | null;
         has_missing_results?: (boolean | null | undefined) | null;
+        data_source?: SimulationDataSource.Raw | null;
     }
 }

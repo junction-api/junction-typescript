@@ -6,10 +6,12 @@ import type * as Junction from "../../../../index.js";
  * @example
  *     {
  *         labAccountId: "lab_account_id",
- *         status: "active"
+ *         status: "active",
+ *         labSlug: "ayumetrix"
  *     }
  */
 export interface GetTeamLabAccountsLabAccountRequest {
     labAccountId?: string | null;
     status?: Junction.LabAccountStatus | null;
+    labSlug?: Junction.Labs | null;
 }

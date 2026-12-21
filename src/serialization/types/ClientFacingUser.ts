@@ -6,6 +6,7 @@ import type * as serializers from "../index.js";
 import { ConnectedSourceClientFacing } from "./ConnectedSourceClientFacing.js";
 import { FallbackBirthDate } from "./FallbackBirthDate.js";
 import { FallbackTimeZone } from "./FallbackTimeZone.js";
+import { PreferredLanguage } from "./PreferredLanguage.js";
 
 export const ClientFacingUser: core.serialization.ObjectSchema<
     serializers.ClientFacingUser.Raw,
@@ -23,6 +24,7 @@ export const ClientFacingUser: core.serialization.ObjectSchema<
     fallbackBirthDate: core.serialization.property("fallback_birth_date", FallbackBirthDate.optionalNullable()),
     ingestionStart: core.serialization.property("ingestion_start", core.serialization.string().optionalNullable()),
     ingestionEnd: core.serialization.property("ingestion_end", core.serialization.string().optionalNullable()),
+    preferredLanguage: core.serialization.property("preferred_language", PreferredLanguage.optionalNullable()),
 });
 
 export declare namespace ClientFacingUser {
@@ -36,5 +38,6 @@ export declare namespace ClientFacingUser {
         fallback_birth_date?: (FallbackBirthDate.Raw | null | undefined) | null;
         ingestion_start?: (string | null | undefined) | null;
         ingestion_end?: (string | null | undefined) | null;
+        preferred_language?: (PreferredLanguage.Raw | null | undefined) | null;
     }
 }

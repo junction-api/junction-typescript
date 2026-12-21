@@ -9,6 +9,7 @@ import { PscAreaInfo } from "./PscAreaInfo.js";
 export const AreaInfo: core.serialization.ObjectSchema<serializers.AreaInfo.Raw, Junction.AreaInfo> =
     core.serialization.object({
         zipCode: core.serialization.property("zip_code", core.serialization.string()),
+        state: core.serialization.string().optionalNullable(),
         phlebotomy: PhlebotomyAreaInfo,
         centralLabs: core.serialization.property(
             "central_labs",
@@ -19,6 +20,7 @@ export const AreaInfo: core.serialization.ObjectSchema<serializers.AreaInfo.Raw,
 export declare namespace AreaInfo {
     export interface Raw {
         zip_code: string;
+        state?: (string | null | undefined) | null;
         phlebotomy: PhlebotomyAreaInfo.Raw;
         central_labs: Record<string, PscAreaInfo.Raw>;
     }

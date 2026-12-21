@@ -5,6 +5,7 @@ import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
 import { LabTestCollectionMethod } from "../../../../types/LabTestCollectionMethod.js";
 import { OrderSetRequest } from "../../../../types/OrderSetRequest.js";
+import { WalkInCollectionNetworkSlug } from "../../../../types/WalkInCollectionNetworkSlug.js";
 
 export const CreateCheckoutQuoteBody: core.serialization.Schema<
     serializers.CreateCheckoutQuoteBody.Raw,
@@ -14,6 +15,14 @@ export const CreateCheckoutQuoteBody: core.serialization.Schema<
     modality: LabTestCollectionMethod,
     priority: core.serialization.boolean(),
     usState: core.serialization.property("us_state", core.serialization.string()),
+    checkoutAddendumId: core.serialization.property(
+        "checkout_addendum_id",
+        core.serialization.string().optionalNullable(),
+    ),
+    walkInCollectionNetworks: core.serialization.property(
+        "walk_in_collection_networks",
+        core.serialization.list(WalkInCollectionNetworkSlug).optional(),
+    ),
 });
 
 export declare namespace CreateCheckoutQuoteBody {
@@ -22,5 +31,7 @@ export declare namespace CreateCheckoutQuoteBody {
         modality: LabTestCollectionMethod.Raw;
         priority: boolean;
         us_state: string;
+        checkout_addendum_id?: (string | null | undefined) | null;
+        walk_in_collection_networks?: WalkInCollectionNetworkSlug.Raw[] | null;
     }
 }

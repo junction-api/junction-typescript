@@ -7,8 +7,8 @@ import type * as serializers from "../index.js";
 export const CheckoutQuoteLineItemCode: core.serialization.Schema<
     serializers.CheckoutQuoteLineItemCode.Raw,
     Junction.CheckoutQuoteLineItemCode
-> = core.serialization.enum_(["lab_test_fee", "draw_fee"]);
+> = core.serialization.enum_(["order", "lab", "phlebotomy", "priority", "physician"]);
 
 export declare namespace CheckoutQuoteLineItemCode {
-    export type Raw = "lab_test_fee" | "draw_fee";
+    export type Raw = "order" | "lab" | "phlebotomy" | "priority" | "physician";
 }

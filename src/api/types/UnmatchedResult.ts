@@ -11,14 +11,16 @@ export interface UnmatchedResult {
     subReasonCodes?: Junction.MatchSubReasonCode[];
     reason: string;
     patient?: Junction.MatchReviewPatient | null;
+    physician?: Junction.MatchReviewPhysician | null;
     lab: Junction.MatchReviewLab;
+    labAccountId?: string | null;
     markers?: Junction.MatchReviewMarker[];
+    critical?: Junction.CriticalMatchReviewDetails | null;
     /** ℹ️ This enum is non-exhaustive. */
     interpretation?: Junction.Interpretation | null;
     /** ℹ️ This enum is non-exhaustive. */
     resultStatus?: Junction.ResultStatus | null;
     note?: string | null;
-    isStale?: boolean;
     /** ℹ️ This enum is non-exhaustive. */
     resolutionAction?: Junction.MatchReviewResolutionAction | null;
     resolvedUserId?: string | null;
@@ -28,4 +30,10 @@ export interface UnmatchedResult {
     createdAt: Date;
     updatedAt: Date;
     reviewedAt?: Date | null;
+    latestActivityActorId?: string | null;
+    /** ℹ️ This enum is non-exhaustive. */
+    latestActivityActorType?: Junction.UnmatchedResultLatestActivityActorType | null;
+    latestActivityAt?: Date | null;
+    accessionNumbers?: string[];
+    rawResultCollectionDates?: Date[];
 }
