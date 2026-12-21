@@ -4,6 +4,7 @@
  * @example
  *     {
  *         labTestId: "lab_test_id",
+ *         version: 1,
  *         labAccountId: "lab_account_id",
  *         page: 1,
  *         size: 1
@@ -11,6 +12,8 @@
  */
 export interface GetMarkersForLabTestLabTestsRequest {
     labTestId: string;
+    /** Immutable marker-set version. Omit to read the latest version. */
+    version?: number | null;
     /** The lab account ID. This lab account is used to determine the availability of markers and lab tests. */
     labAccountId?: string | null;
     page?: number | null;

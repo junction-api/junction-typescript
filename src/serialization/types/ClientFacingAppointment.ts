@@ -24,6 +24,7 @@ export const ClientFacingAppointment: core.serialization.ObjectSchema<
     ),
     address: UsAddress,
     location: LngLat,
+    locationName: core.serialization.property("location_name", core.serialization.string().optionalNullable()),
     startAt: core.serialization.property("start_at", core.serialization.date().optionalNullable()),
     endAt: core.serialization.property("end_at", core.serialization.date().optionalNullable()),
     ianaTimezone: core.serialization.property("iana_timezone", core.serialization.string().optionalNullable()),
@@ -50,6 +51,7 @@ export declare namespace ClientFacingAppointment {
         order_transaction_id?: (string | null | undefined) | null;
         address: UsAddress.Raw;
         location: LngLat.Raw;
+        location_name?: (string | null | undefined) | null;
         start_at?: (string | null | undefined) | null;
         end_at?: (string | null | undefined) | null;
         iana_timezone?: (string | null | undefined) | null;

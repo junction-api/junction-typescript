@@ -4,4 +4,8 @@ import type * as Junction from "../index.js";
 
 export interface GetTeamLabAccountsResponse {
     data?: Junction.ClientFacingLabAccount[];
+    customerAccounts?: Junction.ClientFacingLabAccount[];
+    /** ℹ️ This enum is non-exhaustive. */
+    selectionState: Junction.LabAccountSelectionState;
+    selectedAccountId?: string | null;
 }

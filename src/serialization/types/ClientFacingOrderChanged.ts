@@ -3,26 +3,14 @@
 import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
-import { ClientFacingOrder } from "./ClientFacingOrder.js";
-import { ClientFacingOrderChangedEventType } from "./ClientFacingOrderChangedEventType.js";
+import { ClientFacingAssignedOrderChanged } from "./ClientFacingAssignedOrderChanged.js";
+import { ClientFacingUnassignedOrderChanged } from "./ClientFacingUnassignedOrderChanged.js";
 
-export const ClientFacingOrderChanged: core.serialization.ObjectSchema<
+export const ClientFacingOrderChanged: core.serialization.Schema<
     serializers.ClientFacingOrderChanged.Raw,
     Junction.ClientFacingOrderChanged
-> = core.serialization.object({
-    eventType: core.serialization.property("event_type", ClientFacingOrderChangedEventType),
-    userId: core.serialization.property("user_id", core.serialization.string()),
-    clientUserId: core.serialization.property("client_user_id", core.serialization.string()),
-    teamId: core.serialization.property("team_id", core.serialization.string()),
-    data: ClientFacingOrder,
-});
+> = core.serialization.undiscriminatedUnion([ClientFacingAssignedOrderChanged, ClientFacingUnassignedOrderChanged]);
 
 export declare namespace ClientFacingOrderChanged {
-    export interface Raw {
-        event_type: ClientFacingOrderChangedEventType.Raw;
-        user_id: string;
-        client_user_id: string;
-        team_id: string;
-        data: ClientFacingOrder.Raw;
-    }
+    export type Raw = ClientFacingAssignedOrderChanged.Raw | ClientFacingUnassignedOrderChanged.Raw;
 }

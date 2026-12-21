@@ -5,6 +5,7 @@ export const HistoricalPullNonRetriableErrorDetails = {
     NonRetriableError: "non_retriable_error",
     UnexpectedError: "unexpected_error",
     RetryQuotaExhausted: "retry_quota_exhausted",
+    SdkWindowSkipped: "sdk_window_skipped",
 } as const;
 export type HistoricalPullNonRetriableErrorDetails =
     (typeof HistoricalPullNonRetriableErrorDetails)[keyof typeof HistoricalPullNonRetriableErrorDetails];

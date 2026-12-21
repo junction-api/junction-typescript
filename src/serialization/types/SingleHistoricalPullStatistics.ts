@@ -11,6 +11,14 @@ export const SingleHistoricalPullStatistics: core.serialization.ObjectSchema<
     serializers.SingleHistoricalPullStatistics.Raw,
     Junction.SingleHistoricalPullStatistics
 > = core.serialization.object({
+    completedRangeStart: core.serialization.property(
+        "completed_range_start",
+        core.serialization.string().optionalNullable(),
+    ),
+    completedRangeEnd: core.serialization.property(
+        "completed_range_end",
+        core.serialization.string().optionalNullable(),
+    ),
     status: HistoricalPullStatus,
     rangeStart: core.serialization.property("range_start", core.serialization.date().optionalNullable()),
     rangeEnd: core.serialization.property("range_end", core.serialization.date().optionalNullable()),
@@ -26,6 +34,8 @@ export const SingleHistoricalPullStatistics: core.serialization.ObjectSchema<
 
 export declare namespace SingleHistoricalPullStatistics {
     export interface Raw {
+        completed_range_start?: (string | null | undefined) | null;
+        completed_range_end?: (string | null | undefined) | null;
         status: HistoricalPullStatus.Raw;
         range_start?: (string | null | undefined) | null;
         range_end?: (string | null | undefined) | null;

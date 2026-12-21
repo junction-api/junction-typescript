@@ -6,7 +6,7 @@
  * To be used as part of a ClientFacingOrder.
  */
 export interface ClientFacingAtHomePhlebotomyOrder {
-    /** The Vital at-home phlebotomy Order ID */
+    /** The Junction at-home phlebotomy Order ID */
     id: string;
     appointmentId?: string | null;
     createdAt: Date;

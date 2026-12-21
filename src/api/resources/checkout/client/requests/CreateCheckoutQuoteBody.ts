@@ -5,16 +5,23 @@ import type * as Junction from "../../../../index.js";
 /**
  * @example
  *     {
- *         orderSet: {},
+ *         orderSet: {
+ *             type: "single_lab_test",
+ *             labTestId: "lab_test_id"
+ *         },
  *         modality: "testkit",
  *         priority: true,
  *         usState: "us_state"
  *     }
  */
 export interface CreateCheckoutQuoteBody {
-    orderSet: Junction.OrderSetRequest;
+    orderSet: Junction.CreateCheckoutQuoteBodyOrderSet;
+    labAccountId?: string | null;
     /** ℹ️ This enum is non-exhaustive. */
     modality: Junction.LabTestCollectionMethod;
     priority: boolean;
     usState: string;
+    checkoutAddendumId?: string | null;
+    /** The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state. */
+    walkInCollectionNetworks?: Junction.WalkInCollectionNetworkSlug[];
 }

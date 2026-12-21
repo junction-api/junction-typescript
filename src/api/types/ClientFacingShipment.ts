@@ -6,7 +6,7 @@
  * To be used as part of a ClientFacingTestkitOrder.
  */
 export interface ClientFacingShipment {
-    /** The Vital Shipment ID */
+    /** The Junction Shipment ID */
     id: string;
     /** Tracking number for delivery to customer */
     outboundTrackingNumber?: string | null;
@@ -20,6 +20,6 @@ export interface ClientFacingShipment {
     outboundCourier?: string | null;
     /** Courier used for delivery to lab */
     inboundCourier?: string | null;
-    /** Notes associated to the Vital shipment */
+    /** Notes associated to the Junction shipment */
     notes?: string | null;
 }

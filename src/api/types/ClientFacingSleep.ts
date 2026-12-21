@@ -4,7 +4,7 @@ import type * as Junction from "../index.js";
 
 export interface ClientFacingSleep {
     id: string;
-    /** User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api. */
+    /** User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API. */
     userId: string;
     /** Date of the specified record, formatted as ISO8601 datetime string in UTC 00:00. Deprecated in favour of calendar_date. */
     date: Date;
@@ -36,6 +36,11 @@ export interface ClientFacingSleep {
     rem: number;
     /** Total amount of deep (N3) sleep registered during the sleep period::seconds */
     deep: number;
+    stageAsleepSecond?: number | null;
+    stageAwakeSecond?: number | null;
+    stageLightSecond?: number | null;
+    stageRemSecond?: number | null;
+    stageDeepSecond?: number | null;
     /** A value between 1 and 100 representing how well the user slept. Currently only available for Withings, Oura, Whoop and Garmin::scalar */
     score?: number | null;
     /** A value between 0 and 100 representing the provider's recovery/readiness proxy. Currently sourced from Oura readiness score, Whoop recovery score, and Ultrahuman recovery::scalar */

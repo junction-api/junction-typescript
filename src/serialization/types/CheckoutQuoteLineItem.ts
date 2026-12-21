@@ -4,6 +4,7 @@ import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { CheckoutQuoteLineItemCode } from "./CheckoutQuoteLineItemCode.js";
+import { CheckoutQuoteLinePayee } from "./CheckoutQuoteLinePayee.js";
 
 export const CheckoutQuoteLineItem: core.serialization.ObjectSchema<
     serializers.CheckoutQuoteLineItem.Raw,
@@ -12,6 +13,7 @@ export const CheckoutQuoteLineItem: core.serialization.ObjectSchema<
     code: CheckoutQuoteLineItemCode,
     amountMinor: core.serialization.property("amount_minor", core.serialization.number()),
     currency: core.serialization.stringLiteral("USD"),
+    payee: CheckoutQuoteLinePayee.optionalNullable(),
 });
 
 export declare namespace CheckoutQuoteLineItem {
@@ -19,5 +21,6 @@ export declare namespace CheckoutQuoteLineItem {
         code: CheckoutQuoteLineItemCode.Raw;
         amount_minor: number;
         currency: "USD";
+        payee?: (CheckoutQuoteLinePayee.Raw | null | undefined) | null;
     }
 }

@@ -7,7 +7,7 @@
 export interface ClientFacingSource {
     /** Provider slug. e.g., `oura`, `fitbit`, `garmin`. */
     provider: string;
-    /** The type of the data source (app or device) by which the summary or the timeseries data were recorded. This defaults to `unknown` when Vital cannot extract or infer that information */
+    /** The type of the data source (app or device) by which the summary or the timeseries data were recorded. This defaults to `unknown` when Junction cannot extract or infer that information */
     type?: string;
     /** The identifier of the app which recorded this summary. This is only applicable to multi-source providers like Apple Health and Android Health Connect. */
     appId?: string | null;

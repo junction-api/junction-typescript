@@ -3,7 +3,7 @@
 /** ℹ️ This enum is non-exhaustive. */
 export const CheckoutSessionStatus = {
     Unpaid: "unpaid",
-    Paid: "paid",
+    Authorized: "authorized",
     Expired: "expired",
     Cancelled: "cancelled",
 } as const;

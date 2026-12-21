@@ -277,9 +277,9 @@ await client.link.bulkPause({
 <dl>
 <dd>
 
-Endpoint to generate a user link token, to be used throughout the vital
-link process. The vital link token is a one time use token, that
-expires after 10 minutes. If you would like vital-link widget to launch
+Endpoint to generate a user link token, to be used throughout the Junction
+link process. The Junction link token is a one time use token, that
+expires after 10 minutes. If you would like Junction Link widget to launch
 with a specific provider, pass in a provider in the body. If you would
 like to redirect to a custom url after successful or error connection,
 pass in your own custom redirect_url parameter.
@@ -347,7 +347,7 @@ await client.link.token({
 <dl>
 <dd>
 
-Generate a token to invite a user of Vital mobile app to your team
+Generate a token to invite a user of Junction mobile app to your team
 </dd>
 </dl>
 </dd>
@@ -740,7 +740,7 @@ await client.link.getAllProviders();
 <dl>
 <dd>
 
-POST Connect the given Vital user to a demo provider.
+POST Connect the given Junction user to a demo provider.
 </dd>
 </dl>
 </dd>
@@ -4800,7 +4800,7 @@ await client.user.getAll({
 <dl>
 <dd>
 
-POST Create a Vital user given a client_user_id and returns the user_id.
+POST Create a Junction user given a client_user_id and returns the user_id.
 </dd>
 </dl>
 </dd>
@@ -6479,6 +6479,7 @@ GET all the lab tests the team has access to.
 ```typescript
 await client.labTests.getById({
     labTestId: "lab_test_id",
+    version: 1,
     labAccountId: "lab_account_id"
 });
 
@@ -6600,6 +6601,7 @@ await client.labTests.getMarkers({
     name: "name",
     aLaCarteEnabled: true,
     includePricing: true,
+    pricing: "platform",
     labAccountId: "lab_account_id",
     page: 1,
     size: 1
@@ -6721,6 +6723,7 @@ List all markers for a given Lab Test, as well as any associated reflex markers.
 ```typescript
 await client.labTests.getMarkersForLabTest({
     labTestId: "lab_test_id",
+    version: 1,
     labAccountId: "lab_account_id",
     page: 1,
     size: 1
@@ -6882,6 +6885,175 @@ await client.labTests.getLabs();
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getVersionHistory</a>({ ...params }) -> Junction.GetLabTestVersionHistoryResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List immutable marker-set versions under the established lab-tests resource.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.getVersionHistory({
+    labTestId: "lab_test_id",
+    nextCursor: "next_cursor",
+    size: 1
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetVersionHistoryLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">listPromotions</a>({ ...params }) -> Junction.LabTestPromotion[]</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.listPromotions({
+    sourceSandboxLabTestIds: ["source_sandbox_lab_test_ids"]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.ListPromotionsLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">resolveOrgTemplateLabTest</a>({ ...params }) -> Junction.ResolveLabTestTemplateResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.resolveOrgTemplateLabTest({
+    templateId: "template_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.ResolveOrgTemplateLabTestLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">estimateOrderSetPricing</a>({ ...params }) -> Junction.EstimateOrderSetPricingResponse</code></summary>
 <dl>
 <dd>
@@ -6966,7 +7138,9 @@ await client.labTests.getPaginated({
     labTestLimit: 1,
     nextCursor: "next_cursor",
     includePricing: true,
+    pricing: "platform",
     labAccountId: "lab_account_id",
+    visibility: "team",
     generationMethod: "auto",
     labSlug: "lab_slug",
     collectionMethod: "testkit",
@@ -7012,9 +7186,91 @@ await client.labTests.getPaginated({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getLabTestCollectionInstructions</a>({ ...params }) -> Junction.GetLabTestCollectionInstructionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the tube count for an at-home phlebotomy lab test.
+
+Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+account. Other labs may also generate and store a collection-instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.getLabTestCollectionInstructions({
+    labTestId: "lab_test_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetLabTestCollectionInstructionsLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getLabTestCollectionInstructionPdf</a>({ ...params }) -> core.BinaryResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -7044,6 +7300,122 @@ await client.labTests.getLabTestCollectionInstructionPdf({
 <dd>
 
 **request:** `Junction.GetLabTestCollectionInstructionPdfLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">createLabTestCollectionInstructionUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for a lab test's collection instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.createLabTestCollectionInstructionUrl({
+    labTestId: "lab_test_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateLabTestCollectionInstructionUrlLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getPromotionSource</a>({ ...params }) -> Junction.LabTestPromotionSource</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.getPromotionSource({
+    labTestId: "lab_test_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetPromotionSourceLabTestsRequest` 
     
 </dd>
 </dl>
@@ -7107,6 +7479,9 @@ await client.labTests.getOrders({
     patientName: "patient_name",
     shippingRecipientName: "shipping_recipient_name",
     orderIds: ["order_ids"],
+    labIds: [1],
+    labAccountId: "lab_account_id",
+    labTestIds: ["lab_test_ids"],
     orderTransactionId: "order_transaction_id",
     page: 1,
     size: 1
@@ -7454,8 +7829,7 @@ Cancel a previously booked at-home phlebotomy appointment.
 
 ```typescript
 await client.labTests.cancelPhlebotomyAppointment({
-    orderId: "order_id",
-    cancellationReasonId: "cancellation_reason_id"
+    orderId: "order_id"
 });
 
 ```
@@ -7504,7 +7878,9 @@ await client.labTests.cancelPhlebotomyAppointment({
 <dl>
 <dd>
 
-Get the list of reasons for cancelling an at-home phlebotomy appointment.
+Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+
+Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 </dd>
 </dl>
 </dd>
@@ -7531,6 +7907,71 @@ await client.labTests.getPhlebotomyAppointmentCancellationReason();
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getPhlebotomyCancellationReasons</a>({ ...params }) -> Junction.GetOrderPhlebotomyAppointmentCancellationReasonsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.getPhlebotomyCancellationReasons({
+    orderId: "order_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetPhlebotomyCancellationReasonsLabTestsRequest` 
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -7805,7 +8246,7 @@ await client.labTests.getOrderPscInfo({
 <dl>
 <dd>
 
-This endpoint returns the lab results for the order.
+This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 </dd>
 </dl>
 </dd>
@@ -7839,6 +8280,71 @@ await client.labTests.getResultPdf({
 <dd>
 
 **request:** `Junction.GetResultPdfLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">createResultUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the order's result PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.createResultUrl({
+    orderId: "order_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateResultUrlLabTestsRequest` 
     
 </dd>
 </dl>
@@ -7989,6 +8495,74 @@ await client.labTests.getResultRaw({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getClinicalReport</a>({ ...params }) -> Junction.GetOrderClinicalReportResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return the current released Labcorp clinical report, including preliminary reports.
+
+The saved report preserves the lab's specimen, test, observation, and note
+structure. Lab times retain their source precision and have no inferred timezone.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.getClinicalReport({
+    orderId: "order_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetClinicalReportLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getLabelsPdf</a>({ ...params }) -> core.BinaryResponse</code></summary>
 <dl>
 <dd>
@@ -8001,7 +8575,7 @@ await client.labTests.getResultRaw({
 <dl>
 <dd>
 
-This endpoint returns the printed labels for the order.
+This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 </dd>
 </dl>
 </dd>
@@ -8055,6 +8629,73 @@ await client.labTests.getLabelsPdf({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">createOrderLabelsUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the order's printed labels PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.createOrderLabelsUrl({
+    orderId: "order_id",
+    numberOfLabels: 1,
+    collectionDate: new Date("2024-01-15T09:30:00.000Z")
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateOrderLabelsUrlLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getPscAppointmentAvailability</a>({ ...params }) -> Junction.AppointmentAvailabilitySlots</code></summary>
 <dl>
 <dd>
@@ -8074,7 +8715,8 @@ await client.labTests.getPscAppointmentAvailability({
     siteCodes: ["site_codes"],
     zipCode: "zip_code",
     radius: "10",
-    allowStale: true
+    allowStale: true,
+    orderId: "order_id"
 });
 
 ```
@@ -8442,6 +9084,74 @@ await client.labTests.getOrderTracking({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getOrderCommunications</a>({ ...params }) -> Junction.GetOrderCommunicationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.getOrderCommunications({
+    orderId: "order_id",
+    channel: "sms",
+    limit: 1,
+    nextCursor: "next_cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetOrderCommunicationsLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getOrderCollectionInstructionPdf</a>({ ...params }) -> core.BinaryResponse</code></summary>
 <dl>
 <dd>
@@ -8454,7 +9164,7 @@ await client.labTests.getOrderTracking({
 <dl>
 <dd>
 
-GET collection instructions for an order
+GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 </dd>
 </dl>
 </dd>
@@ -8507,6 +9217,71 @@ await client.labTests.getOrderCollectionInstructionPdf({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">createOrderCollectionInstructionUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's collection instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.createOrderCollectionInstructionUrl({
+    orderId: "order_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateOrderCollectionInstructionUrlLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getOrderRequistionPdf</a>({ ...params }) -> core.BinaryResponse</code></summary>
 <dl>
 <dd>
@@ -8519,7 +9294,7 @@ await client.labTests.getOrderCollectionInstructionPdf({
 <dl>
 <dd>
 
-GET requisition pdf for an order
+GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 </dd>
 </dl>
 </dd>
@@ -8572,6 +9347,71 @@ await client.labTests.getOrderRequistionPdf({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">createOrderRequisitionUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's requisition PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.createOrderRequisitionUrl({
+    orderId: "order_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateOrderRequisitionUrlLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getOrderAbnPdf</a>({ ...params }) -> core.BinaryResponse</code></summary>
 <dl>
 <dd>
@@ -8584,7 +9424,7 @@ await client.labTests.getOrderRequistionPdf({
 <dl>
 <dd>
 
-GET ABN pdf for an order
+GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 </dd>
 </dl>
 </dd>
@@ -8618,6 +9458,71 @@ await client.labTests.getOrderAbnPdf({
 <dd>
 
 **request:** `Junction.GetOrderAbnPdfLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">createOrderAbnUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's ABN PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.createOrderAbnUrl({
+    orderId: "order_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateOrderAbnUrlLabTestsRequest` 
     
 </dd>
 </dl>
@@ -9112,6 +10017,58 @@ await client.labTests.updateOnSiteCollectionOrderDrawCompleted({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">listUnmatchedResultPhysicians</a>({ ...params }) -> Junction.ListUnmatchedResultPhysiciansResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.listUnmatchedResultPhysicians({
+    limit: 1,
+    nextCursor: "next_cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.ListUnmatchedResultPhysiciansLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">listUnmatchedResultTestCases</a>() -> Junction.ListUnmatchedResultTestCasesResponse</code></summary>
 <dl>
 <dd>
@@ -9278,7 +10235,12 @@ await client.labTests.listUnmatchedResults({
     status: "pending_customer_review",
     createdAtStart: "created_at_start",
     createdAtEnd: "created_at_end",
-    searchInput: "search_input"
+    searchInput: "search_input",
+    criticalOnly: true,
+    physicianNpi: "physician_npi",
+    physicianNpis: ["physician_npis"],
+    excludePhysicianNpis: ["exclude_physician_npis"],
+    labAccountId: "lab_account_id"
 });
 
 ```
@@ -9315,7 +10277,7 @@ await client.labTests.listUnmatchedResults({
 </dl>
 </details>
 
-<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getUnmatchedResult</a>({ ...params }) -> Junction.GetUnmatchedResultResponse</code></summary>
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">getUnmatchedResult</a>({ ...params }) -> Junction.UnmatchedResult</code></summary>
 <dl>
 <dd>
 
@@ -9469,6 +10431,110 @@ await client.labTests.resolveUnmatchedResult({
 </dl>
 </details>
 
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">listUnmatchedResultUpdates</a>({ ...params }) -> Junction.ListUnmatchedResultUpdatesResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.listUnmatchedResultUpdates({
+    rawResultId: "raw_result_id",
+    limit: 1,
+    nextCursor: "next_cursor"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.ListUnmatchedResultUpdatesLabTestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">createUnmatchedResultUpdate</a>({ ...params }) -> Junction.UnmatchedResult</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.labTests.createUnmatchedResultUpdate({
+    rawResultId: "raw_result_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateUnmatchedResultUpdateBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.labTests.<a href="/src/api/resources/labTests/client/Client.ts">validateIcdCodes</a>({ ...params }) -> Junction.ValidateIcdCodesResponse</code></summary>
 <dl>
 <dd>
@@ -9509,6 +10575,277 @@ await client.labTests.validateIcdCodes({
 <dd>
 
 **requestOptions:** `LabTestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## TestkitFulfillment
+<details><summary><code>client.testkitFulfillment.<a href="/src/api/resources/testkitFulfillment/client/Client.ts">cancel</a>({ ...params }) -> Junction.ClientFacingTestkitFulfillment</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.testkitFulfillment.cancel({
+    testkitFulfillmentId: "testkit_fulfillment_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CancelTestkitFulfillmentRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TestkitFulfillmentClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkitFulfillment.<a href="/src/api/resources/testkitFulfillment/client/Client.ts">getMany</a>({ ...params }) -> Junction.ListTestkitFulfillmentsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.testkitFulfillment.getMany({
+    nextCursor: "next_cursor",
+    limit: 1
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetManyTestkitFulfillmentRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TestkitFulfillmentClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkitFulfillment.<a href="/src/api/resources/testkitFulfillment/client/Client.ts">create</a>({ ...params }) -> Junction.CreateTestkitFulfillmentResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.testkitFulfillment.create({
+    shippingDetails: {
+        receiverName: "receiver_name",
+        firstLine: "first_line",
+        city: "city",
+        state: "state",
+        zip: "zip",
+        country: "country",
+        phoneNumber: "phone_number"
+    },
+    items: [{
+            labTestId: "lab_test_id",
+            quantity: 1
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateTestkitFulfillmentBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TestkitFulfillmentClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkitFulfillment.<a href="/src/api/resources/testkitFulfillment/client/Client.ts">getOrders</a>({ ...params }) -> Junction.ListTestkitFulfillmentOrdersResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.testkitFulfillment.getOrders({
+    testkitFulfillmentId: "testkit_fulfillment_id",
+    nextCursor: "next_cursor",
+    limit: 1
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetOrdersTestkitFulfillmentRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TestkitFulfillmentClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkitFulfillment.<a href="/src/api/resources/testkitFulfillment/client/Client.ts">get</a>({ ...params }) -> Junction.ClientFacingTestkitFulfillment</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.testkitFulfillment.get({
+    testkitFulfillmentId: "testkit_fulfillment_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetTestkitFulfillmentRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `TestkitFulfillmentClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -9691,7 +11028,8 @@ await client.compendium.searchOrderableTests({
 ```typescript
 await client.labAccount.getTeamLabAccounts({
     labAccountId: "lab_account_id",
-    status: "active"
+    status: "active",
+    labSlug: "ayumetrix"
 });
 
 ```
@@ -9835,6 +11173,20 @@ await client.orderTransaction.getTransactionResult({
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -9863,6 +11215,71 @@ await client.orderTransaction.getTransactionResultPdf({
 <dd>
 
 **request:** `Junction.GetTransactionResultPdfOrderTransactionRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `OrderTransactionClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.orderTransaction.<a href="/src/api/resources/orderTransaction/client/Client.ts">createTransactionResultUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the transaction's merged result PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.orderTransaction.createTransactionResultUrl({
+    transactionId: "transaction_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateTransactionResultUrlOrderTransactionRequest` 
     
 </dd>
 </dl>
@@ -10475,7 +11892,7 @@ await client.checkout.createCheckoutSession({
     userId: "user_id",
     payment: {
         channel: "stripe",
-        method: "checkout_session"
+        flow: "hosted_checkout"
     },
     patientDetails: {
         firstName: "first_name",
@@ -10560,7 +11977,8 @@ creation can 404 until the workflow's first persistence write commits.
 
 ```typescript
 await client.checkout.getCheckoutSession({
-    checkoutSessionId: "checkout_session_id"
+    checkoutSessionId: "checkout_session_id",
+    includePayment: true
 });
 
 ```
@@ -10578,6 +11996,77 @@ await client.checkout.getCheckoutSession({
 <dd>
 
 **request:** `Junction.GetCheckoutSessionCheckoutRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CheckoutClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">createCheckoutSessionReceiptUrl</a>({ ...params }) -> Junction.CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the checkout session's receipt PDF.
+
+The receipt is available once the card payment is captured. Until then the card is only authorized and this
+returns 404. It shows the tests ordered and the lab performing them, then the quote's lines, with those paid directly
+to the lab grouped under its name, with their subtotal when there is more than one. Then the subtotal, sales tax,
+the total and who to contact with questions. A receipt keeps the layout it was first created with, so older receipts
+can differ.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.checkout.createCheckoutSessionReceiptUrl({
+    checkoutSessionId: "checkout_session_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateCheckoutSessionReceiptUrlCheckoutRequest` 
     
 </dd>
 </dl>
@@ -10665,6 +12154,320 @@ await client.checkout.confirmCheckoutSession({
 </dl>
 </details>
 
+<details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">listAddenda</a>({ ...params }) -> Junction.ListCheckoutAddendaResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.checkout.listAddenda({
+    nextCursor: "next_cursor",
+    limit: 1
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.ListAddendaCheckoutRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CheckoutClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">createAddendum</a>({ ...params }) -> Junction.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.checkout.createAddendum({
+    description: "description",
+    lineItems: [{
+            publicLineItemCode: "order",
+            code: "code",
+            description: "description",
+            calculationType: "fixed",
+            taxCategory: "lab"
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.CreateCheckoutAddendumBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CheckoutClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">getAddendum</a>({ ...params }) -> Junction.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.checkout.getAddendum({
+    addendumId: "addendum_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.GetAddendumCheckoutRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CheckoutClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">updateAddendum</a>({ ...params }) -> Junction.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.checkout.updateAddendum({
+    addendumId: "addendum_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.UpdateCheckoutAddendumBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CheckoutClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">submitAddendum</a>({ ...params }) -> Junction.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.checkout.submitAddendum({
+    addendumId: "addendum_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.SubmitAddendumCheckoutRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CheckoutClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">archiveAddendum</a>({ ...params }) -> Junction.CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.checkout.archiveAddendum({
+    addendumId: "addendum_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Junction.ArchiveAddendumCheckoutRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CheckoutClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.checkout.<a href="/src/api/resources/checkout/client/Client.ts">createQuote</a>({ ...params }) -> Junction.CheckoutQuote</code></summary>
 <dl>
 <dd>
@@ -10679,7 +12482,10 @@ await client.checkout.confirmCheckoutSession({
 
 ```typescript
 await client.checkout.createQuote({
-    orderSet: {},
+    orderSet: {
+        type: "single_lab_test",
+        labTestId: "lab_test_id"
+    },
     modality: "testkit",
     priority: true,
     usState: "us_state"

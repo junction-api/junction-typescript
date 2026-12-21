@@ -4,23 +4,36 @@ import type * as Junction from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
 import { LabTestCollectionMethod } from "../../../../types/LabTestCollectionMethod.js";
-import { OrderSetRequest } from "../../../../types/OrderSetRequest.js";
+import { WalkInCollectionNetworkSlug } from "../../../../types/WalkInCollectionNetworkSlug.js";
+import { CreateCheckoutQuoteBodyOrderSet } from "../../types/CreateCheckoutQuoteBodyOrderSet.js";
 
 export const CreateCheckoutQuoteBody: core.serialization.Schema<
     serializers.CreateCheckoutQuoteBody.Raw,
     Junction.CreateCheckoutQuoteBody
 > = core.serialization.object({
-    orderSet: core.serialization.property("order_set", OrderSetRequest),
+    orderSet: core.serialization.property("order_set", CreateCheckoutQuoteBodyOrderSet),
+    labAccountId: core.serialization.property("lab_account_id", core.serialization.string().optionalNullable()),
     modality: LabTestCollectionMethod,
     priority: core.serialization.boolean(),
     usState: core.serialization.property("us_state", core.serialization.string()),
+    checkoutAddendumId: core.serialization.property(
+        "checkout_addendum_id",
+        core.serialization.string().optionalNullable(),
+    ),
+    walkInCollectionNetworks: core.serialization.property(
+        "walk_in_collection_networks",
+        core.serialization.list(WalkInCollectionNetworkSlug).optional(),
+    ),
 });
 
 export declare namespace CreateCheckoutQuoteBody {
     export interface Raw {
-        order_set: OrderSetRequest.Raw;
+        order_set: CreateCheckoutQuoteBodyOrderSet.Raw;
+        lab_account_id?: (string | null | undefined) | null;
         modality: LabTestCollectionMethod.Raw;
         priority: boolean;
         us_state: string;
+        checkout_addendum_id?: (string | null | undefined) | null;
+        walk_in_collection_networks?: WalkInCollectionNetworkSlug.Raw[] | null;
     }
 }

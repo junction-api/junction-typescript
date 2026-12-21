@@ -2,10 +2,6 @@
 
 import type * as Junction from "../index.js";
 
-export interface ClientFacingOrderChanged {
-    eventType: Junction.ClientFacingOrderChangedEventType;
-    userId: string;
-    clientUserId: string;
-    teamId: string;
-    data: Junction.ClientFacingOrder;
-}
+export type ClientFacingOrderChanged =
+    | Junction.ClientFacingAssignedOrderChanged
+    | Junction.ClientFacingUnassignedOrderChanged;

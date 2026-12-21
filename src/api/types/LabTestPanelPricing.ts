@@ -5,4 +5,5 @@ import type * as Junction from "../index.js";
 export interface LabTestPanelPricing {
     pricing: Junction.LabTestPanelPricingPricing;
     markerBreakdown?: Record<string, Junction.LabTestPanelPricingMarkerBreakdownValue | null> | null;
+    components?: Junction.LabTestPanelPricingComponentsItem[] | null;
 }

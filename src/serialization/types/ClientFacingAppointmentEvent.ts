@@ -3,6 +3,7 @@
 import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { AppointmentEventCancellationReason } from "./AppointmentEventCancellationReason.js";
 import { AppointmentEventStatus } from "./AppointmentEventStatus.js";
 
 export const ClientFacingAppointmentEvent: core.serialization.ObjectSchema<
@@ -12,6 +13,10 @@ export const ClientFacingAppointmentEvent: core.serialization.ObjectSchema<
     createdAt: core.serialization.property("created_at", core.serialization.date()),
     status: AppointmentEventStatus,
     data: core.serialization.record(core.serialization.string(), core.serialization.unknown()).optionalNullable(),
+    cancellationReason: core.serialization.property(
+        "cancellation_reason",
+        AppointmentEventCancellationReason.optionalNullable(),
+    ),
 });
 
 export declare namespace ClientFacingAppointmentEvent {
@@ -19,5 +24,6 @@ export declare namespace ClientFacingAppointmentEvent {
         created_at: string;
         status: AppointmentEventStatus.Raw;
         data?: (Record<string, unknown> | null | undefined) | null;
+        cancellation_reason?: (AppointmentEventCancellationReason.Raw | null | undefined) | null;
     }
 }

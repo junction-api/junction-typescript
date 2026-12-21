@@ -7,6 +7,7 @@ export const ProviderLinkResponseErrorType = {
     TokenConsumed: "token_consumed",
     ProviderCredentialError: "provider_credential_error",
     ProviderPasswordExpired: "provider_password_expired",
+    ProviderSubscriptionRequired: "provider_subscription_required",
     ProviderApiError: "provider_api_error",
     UnsupportedRegion: "unsupported_region",
     DuplicateConnection: "duplicate_connection",
