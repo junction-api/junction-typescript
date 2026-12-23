@@ -34,6 +34,10 @@ export const ClientFacingAppointment: core.serialization.ObjectSchema<
     providerId: core.serialization.property("provider_id", core.serialization.string()),
     externalId: core.serialization.property("external_id", core.serialization.string().optionalNullable()),
     canReschedule: core.serialization.property("can_reschedule", core.serialization.boolean()),
+    requiresBookedAddress: core.serialization.property(
+        "requires_booked_address",
+        core.serialization.boolean().optionalNullable(),
+    ),
     appointmentNotes: core.serialization.property("appointment_notes", core.serialization.string().optionalNullable()),
     eventStatus: core.serialization.property("event_status", AppointmentEventStatus),
     eventData: core.serialization.property(
@@ -61,6 +65,7 @@ export declare namespace ClientFacingAppointment {
         provider_id: string;
         external_id?: (string | null | undefined) | null;
         can_reschedule: boolean;
+        requires_booked_address?: (boolean | null | undefined) | null;
         appointment_notes?: (string | null | undefined) | null;
         event_status: AppointmentEventStatus.Raw;
         event_data?: (Record<string, unknown> | null | undefined) | null;

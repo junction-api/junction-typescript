@@ -1,3 +1,15 @@
+## 4.0.0 - 2026-12-23
+### Breaking Changes
+* **`CheckoutClient.createAddendum()`**, **`updateAddendum()`**, **`submitAddendum()`**, and **`archiveAddendum()`** — removed from `CheckoutClient`; remove all call sites for these methods.
+* **`CreateCheckoutAddendumBody`**, **`UpdateCheckoutAddendumBody`**, **`SubmitAddendumCheckoutRequest`**, and **`ArchiveAddendumCheckoutRequest`** — exported types removed; remove all imports and references.
+* **`CheckoutSession`** — now requires `lineItems` (`CheckoutQuoteLineItem[]`) and `taxAmountMinor` (`number`); callers constructing this type must supply both fields.
+### Added
+* **`CheckoutSession.lineItems`** and **`CheckoutSession.taxAmountMinor`** — new required fields providing itemised pricing and tax details on checkout sessions.
+* **`GetOrdersLabTestsRequest.sampleId`** — new optional filter for exact, case-insensitive sample ID lookup via `LabTestsClient.getOrders()`.
+* **`ClientFacingAppointment.requiresBookedAddress`** — new optional boolean field indicating whether a confirmed address is required for the appointment.
+### Changed
+* **`ClientFacingUnassignedOrderChangedData`** — now extends `ClientFacingOrder` directly rather than duplicating its fields; public shape is equivalent but the type relationship is now explicit.
+
 ## 3.0.0 - 2026-12-18
 
 ### Added

@@ -32,6 +32,10 @@ describe("CheckoutClient", () => {
             appointment_id: "appointment_id",
             spt_redemption: { status: "unsubmitted", eligible: true },
             payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
+            line_items: [
+                { code: "order", amount_minor: 1, currency: "USD", payee: { type: "junction", name: "name" } },
+            ],
+            tax_amount_minor: 1,
         };
 
         server
@@ -82,6 +86,18 @@ describe("CheckoutClient", () => {
                 flow: "hosted_checkout",
                 checkoutUrl: "checkout_url",
             },
+            lineItems: [
+                {
+                    code: "order",
+                    amountMinor: 1,
+                    currency: "USD",
+                    payee: {
+                        type: "junction",
+                        name: "name",
+                    },
+                },
+            ],
+            taxAmountMinor: 1,
         });
     });
 
@@ -154,6 +170,10 @@ describe("CheckoutClient", () => {
             appointment_id: "appointment_id",
             spt_redemption: { status: "unsubmitted", eligible: true },
             payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
+            line_items: [
+                { code: "order", amount_minor: 1, currency: "USD", payee: { type: "junction", name: "name" } },
+            ],
+            tax_amount_minor: 1,
         };
 
         server
@@ -184,6 +204,18 @@ describe("CheckoutClient", () => {
                 flow: "hosted_checkout",
                 checkoutUrl: "checkout_url",
             },
+            lineItems: [
+                {
+                    code: "order",
+                    amountMinor: 1,
+                    currency: "USD",
+                    payee: {
+                        type: "junction",
+                        name: "name",
+                    },
+                },
+            ],
+            taxAmountMinor: 1,
         });
     });
 
@@ -266,6 +298,10 @@ describe("CheckoutClient", () => {
             appointment_id: "appointment_id",
             spt_redemption: { status: "unsubmitted", eligible: true },
             payment: { flow: "hosted_checkout", checkout_url: "checkout_url" },
+            line_items: [
+                { code: "order", amount_minor: 1, currency: "USD", payee: { type: "junction", name: "name" } },
+            ],
+            tax_amount_minor: 1,
         };
 
         server
@@ -295,6 +331,18 @@ describe("CheckoutClient", () => {
                 flow: "hosted_checkout",
                 checkoutUrl: "checkout_url",
             },
+            lineItems: [
+                {
+                    code: "order",
+                    amountMinor: 1,
+                    currency: "USD",
+                    payee: {
+                        type: "junction",
+                        name: "name",
+                    },
+                },
+            ],
+            taxAmountMinor: 1,
         });
     });
 
@@ -330,9 +378,9 @@ describe("CheckoutClient", () => {
                     description: "description",
                     currency: "USD",
                     status: "draft",
-                    created_at: "2021-01-01T00:00:00Z",
-                    updated_at: "2021-01-01T00:00:00Z",
-                    approved_at: "2021-01-01T00:00:00Z",
+                    created_at: "2024-01-15T09:30:00Z",
+                    updated_at: "2024-01-15T09:30:00Z",
+                    approved_at: "2024-01-15T09:30:00Z",
                     line_items: [
                         {
                             public_line_item_code: "order",
@@ -366,9 +414,9 @@ describe("CheckoutClient", () => {
                     description: "description",
                     currency: "USD",
                     status: "draft",
-                    createdAt: new Date("2021-01-01T00:00:00.000Z"),
-                    updatedAt: new Date("2021-01-01T00:00:00.000Z"),
-                    approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+                    createdAt: new Date("2024-01-15T09:30:00.000Z"),
+                    updatedAt: new Date("2024-01-15T09:30:00.000Z"),
+                    approvedAt: new Date("2024-01-15T09:30:00.000Z"),
                     lineItems: [
                         {
                             publicLineItemCode: "order",
@@ -403,145 +451,6 @@ describe("CheckoutClient", () => {
         }).rejects.toThrow(Junction.UnprocessableEntityError);
     });
 
-    test("create_addendum (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            description: "description",
-            currency: "USD",
-            line_items: [
-                {
-                    public_line_item_code: "order",
-                    code: "code",
-                    description: "description",
-                    calculation_type: "fixed",
-                    tax_category: "lab",
-                },
-            ],
-        };
-        const rawResponseBody = {
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            created_at: "2021-01-01T00:00:00Z",
-            updated_at: "2021-01-01T00:00:00Z",
-            approved_at: "2021-01-01T00:00:00Z",
-            line_items: [
-                {
-                    public_line_item_code: "order",
-                    code: "code",
-                    description: "description",
-                    calculation_type: "fixed",
-                    amount_minor: 1,
-                    percentage_bps: 1,
-                    percentage_basis: "base_quote_subtotal",
-                    tax_category: "lab",
-                },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/checkout/v1/addendum")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.checkout.createAddendum({
-            description: "description",
-            lineItems: [
-                {
-                    publicLineItemCode: "order",
-                    code: "code",
-                    description: "description",
-                    calculationType: "fixed",
-                    taxCategory: "lab",
-                },
-            ],
-        });
-        expect(response).toEqual({
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            createdAt: new Date("2021-01-01T00:00:00.000Z"),
-            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
-            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
-            lineItems: [
-                {
-                    publicLineItemCode: "order",
-                    code: "code",
-                    description: "description",
-                    calculationType: "fixed",
-                    amountMinor: 1,
-                    percentageBps: 1,
-                    percentageBasis: "base_quote_subtotal",
-                    taxCategory: "lab",
-                },
-            ],
-        });
-    });
-
-    test("create_addendum (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            description: "description",
-            currency: "USD",
-            line_items: [
-                {
-                    public_line_item_code: "order",
-                    code: "code",
-                    description: "description",
-                    calculation_type: "fixed",
-                    tax_category: "lab",
-                },
-                {
-                    public_line_item_code: "order",
-                    code: "code",
-                    description: "description",
-                    calculation_type: "fixed",
-                    tax_category: "lab",
-                },
-            ],
-        };
-        const rawResponseBody = {};
-
-        server
-            .mockEndpoint()
-            .post("/checkout/v1/addendum")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(422)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.checkout.createAddendum({
-                description: "description",
-                lineItems: [
-                    {
-                        publicLineItemCode: "order",
-                        code: "code",
-                        description: "description",
-                        calculationType: "fixed",
-                        taxCategory: "lab",
-                    },
-                    {
-                        publicLineItemCode: "order",
-                        code: "code",
-                        description: "description",
-                        calculationType: "fixed",
-                        taxCategory: "lab",
-                    },
-                ],
-            });
-        }).rejects.toThrow(Junction.UnprocessableEntityError);
-    });
-
     test("get_addendum (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
@@ -551,9 +460,9 @@ describe("CheckoutClient", () => {
             description: "description",
             currency: "USD",
             status: "draft",
-            created_at: "2021-01-01T00:00:00Z",
-            updated_at: "2021-01-01T00:00:00Z",
-            approved_at: "2021-01-01T00:00:00Z",
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
+            approved_at: "2024-01-15T09:30:00Z",
             line_items: [
                 {
                     public_line_item_code: "order",
@@ -584,9 +493,9 @@ describe("CheckoutClient", () => {
             description: "description",
             currency: "USD",
             status: "draft",
-            createdAt: new Date("2021-01-01T00:00:00.000Z"),
-            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
-            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
+            createdAt: new Date("2024-01-15T09:30:00.000Z"),
+            updatedAt: new Date("2024-01-15T09:30:00.000Z"),
+            approvedAt: new Date("2024-01-15T09:30:00.000Z"),
             lineItems: [
                 {
                     publicLineItemCode: "order",
@@ -618,251 +527,6 @@ describe("CheckoutClient", () => {
 
         await expect(async () => {
             return await client.checkout.getAddendum({
-                addendumId: "addendum_id",
-            });
-        }).rejects.toThrow(Junction.UnprocessableEntityError);
-    });
-
-    test("update_addendum (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = {
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            created_at: "2021-01-01T00:00:00Z",
-            updated_at: "2021-01-01T00:00:00Z",
-            approved_at: "2021-01-01T00:00:00Z",
-            line_items: [
-                {
-                    public_line_item_code: "order",
-                    code: "code",
-                    description: "description",
-                    calculation_type: "fixed",
-                    amount_minor: 1,
-                    percentage_bps: 1,
-                    percentage_basis: "base_quote_subtotal",
-                    tax_category: "lab",
-                },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .patch("/checkout/v1/addendum/addendum_id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.checkout.updateAddendum({
-            addendumId: "addendum_id",
-        });
-        expect(response).toEqual({
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            createdAt: new Date("2021-01-01T00:00:00.000Z"),
-            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
-            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
-            lineItems: [
-                {
-                    publicLineItemCode: "order",
-                    code: "code",
-                    description: "description",
-                    calculationType: "fixed",
-                    amountMinor: 1,
-                    percentageBps: 1,
-                    percentageBasis: "base_quote_subtotal",
-                    taxCategory: "lab",
-                },
-            ],
-        });
-    });
-
-    test("update_addendum (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = {};
-
-        server
-            .mockEndpoint()
-            .patch("/checkout/v1/addendum/addendum_id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(422)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.checkout.updateAddendum({
-                addendumId: "addendum_id",
-            });
-        }).rejects.toThrow(Junction.UnprocessableEntityError);
-    });
-
-    test("submit_addendum (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            created_at: "2021-01-01T00:00:00Z",
-            updated_at: "2021-01-01T00:00:00Z",
-            approved_at: "2021-01-01T00:00:00Z",
-            line_items: [
-                {
-                    public_line_item_code: "order",
-                    code: "code",
-                    description: "description",
-                    calculation_type: "fixed",
-                    amount_minor: 1,
-                    percentage_bps: 1,
-                    percentage_basis: "base_quote_subtotal",
-                    tax_category: "lab",
-                },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/checkout/v1/addendum/addendum_id/submit")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.checkout.submitAddendum({
-            addendumId: "addendum_id",
-        });
-        expect(response).toEqual({
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            createdAt: new Date("2021-01-01T00:00:00.000Z"),
-            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
-            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
-            lineItems: [
-                {
-                    publicLineItemCode: "order",
-                    code: "code",
-                    description: "description",
-                    calculationType: "fixed",
-                    amountMinor: 1,
-                    percentageBps: 1,
-                    percentageBasis: "base_quote_subtotal",
-                    taxCategory: "lab",
-                },
-            ],
-        });
-    });
-
-    test("submit_addendum (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {};
-
-        server
-            .mockEndpoint()
-            .post("/checkout/v1/addendum/addendum_id/submit")
-            .respondWith()
-            .statusCode(422)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.checkout.submitAddendum({
-                addendumId: "addendum_id",
-            });
-        }).rejects.toThrow(Junction.UnprocessableEntityError);
-    });
-
-    test("archive_addendum (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            created_at: "2021-01-01T00:00:00Z",
-            updated_at: "2021-01-01T00:00:00Z",
-            approved_at: "2021-01-01T00:00:00Z",
-            line_items: [
-                {
-                    public_line_item_code: "order",
-                    code: "code",
-                    description: "description",
-                    calculation_type: "fixed",
-                    amount_minor: 1,
-                    percentage_bps: 1,
-                    percentage_basis: "base_quote_subtotal",
-                    tax_category: "lab",
-                },
-            ],
-        };
-
-        server
-            .mockEndpoint()
-            .post("/checkout/v1/addendum/addendum_id/archive")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.checkout.archiveAddendum({
-            addendumId: "addendum_id",
-        });
-        expect(response).toEqual({
-            id: "id",
-            description: "description",
-            currency: "USD",
-            status: "draft",
-            createdAt: new Date("2021-01-01T00:00:00.000Z"),
-            updatedAt: new Date("2021-01-01T00:00:00.000Z"),
-            approvedAt: new Date("2021-01-01T00:00:00.000Z"),
-            lineItems: [
-                {
-                    publicLineItemCode: "order",
-                    code: "code",
-                    description: "description",
-                    calculationType: "fixed",
-                    amountMinor: 1,
-                    percentageBps: 1,
-                    percentageBasis: "base_quote_subtotal",
-                    taxCategory: "lab",
-                },
-            ],
-        });
-    });
-
-    test("archive_addendum (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new JunctionClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {};
-
-        server
-            .mockEndpoint()
-            .post("/checkout/v1/addendum/addendum_id/archive")
-            .respondWith()
-            .statusCode(422)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.checkout.archiveAddendum({
                 addendumId: "addendum_id",
             });
         }).rejects.toThrow(Junction.UnprocessableEntityError);

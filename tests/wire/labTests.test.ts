@@ -2211,6 +2211,7 @@ describe("LabTestsClient", () => {
 
         const response = await client.labTests.getOrders({
             searchInput: "search_input",
+            sampleId: "sample_id",
             startDate: new Date("2024-01-15T09:30:00.000Z"),
             endDate: new Date("2024-01-15T09:30:00.000Z"),
             updatedStartDate: new Date("2024-01-15T09:30:00.000Z"),
@@ -2595,6 +2596,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -2659,6 +2661,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {
@@ -2792,6 +2795,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "external_id",
             can_reschedule: false,
+            requires_booked_address: true,
             appointment_notes: "appointment_notes",
             event_status: "pending",
             event_data: {
@@ -2854,6 +2858,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "external_id",
             canReschedule: false,
+            requiresBookedAddress: true,
             appointmentNotes: "appointment_notes",
             eventStatus: "pending",
             eventData: {
@@ -2997,6 +3002,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -3061,6 +3067,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {
@@ -3191,6 +3198,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -3252,6 +3260,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {
@@ -3490,6 +3499,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -3550,6 +3560,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {
@@ -4554,6 +4565,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -4618,6 +4630,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {
@@ -4698,6 +4711,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -4762,6 +4776,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {
@@ -4842,6 +4857,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -4904,6 +4920,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {
@@ -5008,6 +5025,7 @@ describe("LabTestsClient", () => {
             provider_id: "123",
             external_id: "ext-123",
             can_reschedule: true,
+            requires_booked_address: true,
             appointment_notes: "Please bring photo ID",
             event_status: "scheduled",
             event_data: {
@@ -5068,6 +5086,7 @@ describe("LabTestsClient", () => {
             providerId: "123",
             externalId: "ext-123",
             canReschedule: true,
+            requiresBookedAddress: true,
             appointmentNotes: "Please bring photo ID",
             eventStatus: "scheduled",
             eventData: {

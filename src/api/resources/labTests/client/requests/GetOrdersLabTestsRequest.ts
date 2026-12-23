@@ -6,6 +6,7 @@ import type * as Junction from "../../../../index.js";
  * @example
  *     {
  *         searchInput: "search_input",
+ *         sampleId: "sample_id",
  *         startDate: new Date("2024-01-15T09:30:00.000Z"),
  *         endDate: new Date("2024-01-15T09:30:00.000Z"),
  *         updatedStartDate: new Date("2024-01-15T09:30:00.000Z"),
@@ -30,8 +31,10 @@ import type * as Junction from "../../../../index.js";
  *     }
  */
 export interface GetOrdersLabTestsRequest {
-    /** Search by order id, user id, patient name, shipping dob, or shipping recipient name. */
+    /** Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name. */
     searchInput?: string | null;
+    /** Exact, case-insensitive sample ID. */
+    sampleId?: string | null;
     /** Date from in YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 00:00:00 */
     startDate?: Date | null;
     /** Date to YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 23:59:59 */

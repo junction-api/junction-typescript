@@ -20,4 +20,8 @@ export interface CheckoutSession {
     sptRedemption?: Junction.CheckoutSptRedemption | null;
     /** Payment handoff returned by authenticated endpoints only while unpaid. Null in row snapshots and webhooks. */
     payment?: Junction.CheckoutSessionPaymentHandoff | null;
+    /** The quote's lines in display order, adding up to the amount before tax. */
+    lineItems: Junction.CheckoutQuoteLineItem[];
+    /** Sales tax charged on top of `line_items`, in cents. */
+    taxAmountMinor: number;
 }
