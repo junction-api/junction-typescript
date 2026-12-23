@@ -1780,6 +1780,7 @@ export class LabTestsClient {
      * @example
      *     await client.labTests.getOrders({
      *         searchInput: "search_input",
+     *         sampleId: "sample_id",
      *         startDate: new Date("2024-01-15T09:30:00.000Z"),
      *         endDate: new Date("2024-01-15T09:30:00.000Z"),
      *         updatedStartDate: new Date("2024-01-15T09:30:00.000Z"),
@@ -1816,6 +1817,7 @@ export class LabTestsClient {
     ): Promise<core.WithRawResponse<Junction.GetOrdersResponse>> {
         const {
             searchInput,
+            sampleId,
             startDate,
             endDate,
             updatedStartDate,
@@ -1840,6 +1842,7 @@ export class LabTestsClient {
         } = request;
         const _queryParams: Record<string, unknown> = {
             search_input: searchInput,
+            sample_id: sampleId,
             start_date: startDate !== undefined ? startDate?.toISOString() : undefined,
             end_date: endDate !== undefined ? endDate?.toISOString() : undefined,
             updated_start_date: updatedStartDate !== undefined ? updatedStartDate?.toISOString() : undefined,

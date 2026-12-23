@@ -24,6 +24,7 @@ export interface ClientFacingAppointment {
     providerId: string;
     externalId?: string | null;
     canReschedule: boolean;
+    requiresBookedAddress?: boolean | null;
     appointmentNotes?: string | null;
     /** ℹ️ This enum is non-exhaustive. */
     eventStatus: Junction.AppointmentEventStatus;

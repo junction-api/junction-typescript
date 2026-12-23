@@ -4,6 +4,7 @@ import type * as Junction from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { CheckoutAppointmentHoldStatus } from "./CheckoutAppointmentHoldStatus.js";
+import { CheckoutQuoteLineItem } from "./CheckoutQuoteLineItem.js";
 import { CheckoutSessionPaymentHandoff } from "./CheckoutSessionPaymentHandoff.js";
 import { CheckoutSessionStatus } from "./CheckoutSessionStatus.js";
 import { CheckoutSptRedemption } from "./CheckoutSptRedemption.js";
@@ -27,6 +28,8 @@ export const CheckoutSession: core.serialization.ObjectSchema<
     appointmentId: core.serialization.property("appointment_id", core.serialization.string().optionalNullable()),
     sptRedemption: core.serialization.property("spt_redemption", CheckoutSptRedemption.optionalNullable()),
     payment: CheckoutSessionPaymentHandoff.optionalNullable(),
+    lineItems: core.serialization.property("line_items", core.serialization.list(CheckoutQuoteLineItem)),
+    taxAmountMinor: core.serialization.property("tax_amount_minor", core.serialization.number()),
 });
 
 export declare namespace CheckoutSession {
@@ -40,5 +43,7 @@ export declare namespace CheckoutSession {
         appointment_id?: (string | null | undefined) | null;
         spt_redemption?: (CheckoutSptRedemption.Raw | null | undefined) | null;
         payment?: (CheckoutSessionPaymentHandoff.Raw | null | undefined) | null;
+        line_items: CheckoutQuoteLineItem.Raw[];
+        tax_amount_minor: number;
     }
 }
